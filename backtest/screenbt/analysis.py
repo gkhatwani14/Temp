@@ -21,7 +21,8 @@ CI / p      circular block bootstrap over calendar months of the signal date (6-
             p is the one-sided share of resampled means at or below zero
 day_ / mo_  the same quantity with equal weight per signal day / per signal month instead of per trade
 cap_        the excess with every signal month counting for at most 100 trades
-mde         the smallest true excess the test would have found with 80 % power (2.49 bootstrap standard errors)
+mde         the smallest true excess whose 95 % range would have cleared zero with 80 % power (2.80 bootstrap
+            standard errors)
 breakeven   the target-hit rate at which this trade set would have returned zero, with its realised exit mix:
             target - mean / (average result of target exits - average result of stop exits)
 sel_ / exit_  for an arm with an early ("invalidation") exit: the excess of the same entries under the plain
@@ -48,7 +49,8 @@ EXT_START = "2014-01-02"             # extended window (no delisted names before
 S04_START = "2020-02-01"             # earnings calendar
 CLEAN_START = "2019-10-01"           # names that were delisted later enter the universe from 2019-02-27 and are
                                      # fully represented from about here (see METHODOLOGY)
-MDE_FACTOR = 1.645 + 0.842           # smallest true mean found with 80 % power at one-sided 5 %, in standard errors
+MDE_FACTOR = 1.960 + 0.842           # smallest true mean whose 95 % range clears zero with 80 % power, in standard errors
+N_TOP1_DRAWS = 200                   # random same-day sets drawn for the best-1 % comparison of the forward table
 COOL_DOWN = 5                        # sensitivity: sessions without a new position in a stock after a stop
 MONTH_CAP = 100                      # capped weighting: a signal month counts for at most this many trades
 RECENT_MONTHS = 18                   # "what a recent user has seen"
@@ -195,6 +197,24 @@ class Data:
         self._ev: dict[str, pd.DataFrame] = {}
         self.mkt_open = self.base["mkt_open"].to_numpy() if "mkt_open" in self.base else None
         self.mkt_close = self.base["mkt_close"].to_numpy() if "mkt_close" in self.base else None
+
+    def universe_forward(self, k: int) -> tuple[np.ndarray, np.ndarray] | None:
+        """Forward return of every strict-universe stock, session by session, as written by `screenbt.run`:
+        (values, offsets), session t being values[offsets[t]:offsets[t + 1]]. None if the file is missing."""
+        if not hasattr(self, "_ufwd"):
+            f = self.dir / "universe_fwd.npz"
+            self._ufwd = dict(np.load(f)) if f.exists() else None
+        if self._ufwd is None or f"fwd{k}_val" not in self._ufwd:
+            return None
+        return self._ufwd[f"fwd{k}_val"], self._ufwd[f"fwd{k}_ptr"]
+
+    def below200_within(self, n: int) -> np.ndarray:
+        """True on session t if the index closes below its 200-day MA on at least one of the next n sessions
+        (known only afterwards: used to describe results, never to select trades)."""
+        below = ~self.base["above200"].to_numpy(dtype=bool)
+        c = np.r_[0, np.cumsum(below)]
+        t = np.arange(self.T)
+        return (c[np.minimum(t + n, self.T - 1) + 1] - c[np.minimum(t + 1, self.T)]) > 0
 
     def events(self, name: str) -> pd.DataFrame:
         if name not in self._ev:
@@ -712,6 +732,7 @@ def exclusions(D: Data, keys, group="PRIMARY") -> pd.DataFrame:
                 d = _diff(D, kept, rem, arm)
                 rows.append({"scenario": key, "group": group, "rule": x, "set": label,
                              "share_of_gate_passers": float((fx & gate & days).sum() / max((gate & days).sum(), 1)),
+                             "share_alone": float((fx & ~others & gate & days).sum() / max((gate & days).sum(), 1)),
                              "kept_trades": ks["n_trades"], "kept_mean": ks.get("mean"), "kept_excess": ks.get("excess"),
                              "kept_target": ks.get("target"),
                              "removed_trades": rs["n_trades"], "removed_mean": rs.get("mean"), "removed_excess": rs.get("excess"),
@@ -737,14 +758,21 @@ def gates_s04(D: Data, group="PRIMARY") -> pd.DataFrame:
     sets["surprise > 5 % and gap >= 3 % (no revision test, no hold test)"] = g["g_surprise"] & g["g_gap"]
     sets["surprise > 5 %, gap >= 3 %, gap held (no revision test)"] = g["g_surprise"] & g["g_gap"] & g["g_held"]
     sets["surprise <= 0 (misses)"] = df["x_surprise"].to_numpy(dtype=np.float64) <= 0
+    trs = {}
     for name, m in sets.items():
         tr = take_trades(df, m & days, arm)
+        trs[name] = tr
         s = stats_row(D, tr, arm)
         d = _diff(D, kept, tr, arm)
         rows.append({"scenario": key, "group": group, "set": ("fails only " + name) if name in g else name,
                      "kept_trades": ks["n_trades"], "kept_excess": ks.get("excess"), **{k: s.get(k) for k in
                      ("n_trades", "mean", "target", "stop", "base", "excess", "ex_lo", "ex_hi", "ex_p")},
                      "diff_kept_minus_set": d["diff"], "diff_lo": d["lo"], "diff_hi": d["hi"], "p_le0": d["p_le0"]})
+    beat, miss = trs["surprise > 5 % only"], trs["surprise <= 0 (misses)"]
+    d = _diff(D, beat, miss, arm)
+    rows.append({"scenario": key, "group": group, "set": "difference in edge: beats above 5 % minus misses",
+                 "kept_trades": ks["n_trades"], "kept_excess": ks.get("excess"), "n_trades": len(beat) + len(miss),
+                 "excess": d["diff"], "ex_lo": d["lo"], "ex_hi": d["hi"], "ex_p": d["p_le0"]})
     return pd.DataFrame(rows)
 
 
@@ -1037,7 +1065,7 @@ def forward_table(D: Data, keys, groups=("PRIMARY", "ALL")) -> pd.DataFrame:
     basis "one position per stock": a stock is not bought again before its holding period has ended (what
     holding k sessions means). Basis "bracket trade set": the trades of arm A, where a stock re-enters as
     soon as its bracket trade has ended, so one strong rally is counted several times; shown for reference.
-    `top1_share` = share of the summed excess that comes from the best 1 % of the picks."""
+    The best-1 % columns come from `top1_comparison`."""
     rows = []
     for key in keys:
         arm = default_arm(key)
@@ -1058,20 +1086,51 @@ def forward_table(D: Data, keys, groups=("PRIMARY", "ALL")) -> pd.DataFrame:
                         continue
                     bx = st.boot_mean(r - b, m, D.n_months)
                     bm = st.boot_mean(r - mk, m, D.n_months)
-                    ex = np.sort((r - b)[np.isfinite(r - b)])[::-1]
-                    n1 = max(int(np.ceil(len(ex) / 100.0)), 1)
                     row = {"scenario": key, "group": group, "basis": basis, "sessions_ahead": k, "n": int(np.isfinite(r).sum()),
                            "mean": float(np.nanmean(r)), "median": float(np.nanmedian(r)), "share_up": float(np.nanmean(r[np.isfinite(r)] > 0)),
                            "universe": float(np.nanmean(b)), "excess_vs_universe": bx["mean"], "ex_lo": bx["lo"], "ex_hi": bx["hi"],
                            "ex_p": bx["p_le0"], "index": float(np.nanmean(mk)), "excess_vs_index": bm["mean"], "ix_lo": bm["lo"],
-                           "ix_hi": bm["hi"], "ix_p": bm["p_le0"],
-                           "top1_share": float(ex[:n1].sum() / ex.sum()) if ex.sum() > 0 else np.nan,
-                           "excess_without_top1": float(ex[n1:].mean()) if len(ex) > n1 else np.nan}
+                           "ix_hi": bm["hi"], "ix_p": bm["p_le0"], **top1_comparison(D, r - b, tr["t"].to_numpy(), k)}
                     if f"base_fwd{k}_vq" in tr:                  # stocks of the same volatility quintile on the same day
                         bv = st.boot_mean(r - tr[f"base_fwd{k}_vq"].to_numpy(dtype=np.float64), m, D.n_months)
                         row.update({"excess_vs_same_vol": bv["mean"], "vq_lo": bv["lo"], "vq_hi": bv["hi"], "vq_p": bv["p_le0"]})
                     rows.append(row)
     return pd.DataFrame(rows)
+
+
+def top1_comparison(D: Data, ex: np.ndarray, t: np.ndarray, k: int, n_draws: int = N_TOP1_DRAWS, seed: int = 5) -> dict:
+    """How much of the picks' k-session excess rests on their best 1 %, like for like. Returns over months are so
+    right-skewed that the best 1 % of *any* set of stocks carries more than its whole mean excess, so the picks
+    are set against random strict-universe stocks bought on the same days in the same numbers (drawn with
+    replacement, `n_draws` sets). Returned: the mean excess of the picks' best 1 % and of their other 99 %, and
+    the same two means averaged over the random sets, with the 2.5 % and 97.5 % points of the random sets'
+    other-99 % mean."""
+    ex, t = np.asarray(ex, dtype=np.float64), np.asarray(t, dtype=np.int64)
+    ok = np.isfinite(ex)
+    ex, t = ex[ok], t[ok]
+    out = {"top1_mean": np.nan, "without_top1": np.nan, "rand_top1_mean": np.nan, "rand_without_top1": np.nan,
+           "rand_wo_lo": np.nan, "rand_wo_hi": np.nan}
+    n = len(ex)
+    if n < 2:
+        return out
+    n1 = max(int(np.ceil(n / 100.0)), 1)
+    s = np.sort(ex)[::-1]
+    out["top1_mean"], out["without_top1"] = float(s[:n1].mean()), float(s[n1:].mean())
+    u = D.universe_forward(k)
+    if u is None:
+        return out
+    val, ptr = u
+    size = ptr[t + 1] - ptr[t]
+    if (size == 0).any():
+        return out
+    base = D.base[f"base_fwd{k}"].to_numpy(dtype=np.float64)[t]
+    rng = np.random.default_rng(seed)
+    idx = ptr[t][None, :] + np.floor(rng.random((n_draws, n)) * size[None, :]).astype(np.int64)
+    rx = -np.sort(-(val[idx].astype(np.float64) - base[None, :]), axis=1)          # each row sorted, best first
+    top, rest = rx[:, :n1].mean(axis=1), rx[:, n1:].mean(axis=1)
+    out.update({"rand_top1_mean": float(top.mean()), "rand_without_top1": float(rest.mean()),
+                "rand_wo_lo": float(np.percentile(rest, 2.5)), "rand_wo_hi": float(np.percentile(rest, 97.5))})
+    return out
 
 
 def recent(D: Data, keys) -> pd.DataFrame:
@@ -1104,8 +1163,11 @@ ALT_RULES = {"S00": [("w", "entry", "wait for 5 sessions without a new 20-sessio
                      ("xnv", "exit", "exit on any close below the pivot")],
              "S04": [("x", "exit", "exit on a close below the gap floor")]}
 ENTRY_FILTERS = {"S02": ("turn", "entry only on a turn-signal day"),
-                 "S03": ("buy_zone", "entry only inside the 5 % buy zone"),
-                 "S04": ("consolidated", "entry only after a 2-session hold above the report-day low")}
+                 "S03": ("buy_zone", "entry only inside the 5 % buy zone")}
+# a wait does not drop a signal: the stock is bought later instead, so the screen traded with the wait (all of its
+# trades) is set against the screen traded without it, with the same month draws
+ENTRY_WAITS = {"S04": ("Be", "entry not before the second session after the reaction day (the same signals traded "
+                             "with and without the wait)")}
 
 
 def paired_arms(D: Data, keys, group="PRIMARY") -> pd.DataFrame:
@@ -1113,7 +1175,9 @@ def paired_arms(D: Data, keys, group="PRIMARY") -> pd.DataFrame:
     fixed and each alternative rule is applied to those same signals, so the baseline cancels out:
     `diff` = mean(alternative return - arm A return) over the trades the alternative also takes.
     Entry filters are tested the other way round: excess return of the arm A trades the filter keeps minus
-    the excess of those it rejects."""
+    the excess of those it rejects. An entry wait (ENTRY_WAITS) is compared as a strategy: mean return of all
+    trades with the wait minus mean return of all trades without it; `share_taken` is then the share of arm A
+    trades that the wait affects (signals that come too early)."""
     rows = []
     for key in keys:
         a = default_arm(key)
@@ -1152,6 +1216,23 @@ def paired_arms(D: Data, keys, group="PRIMARY") -> pd.DataFrame:
                              "p_le0": d["p_le0"], "a_target": float((rs_a[~keep] == 2).mean()),
                              "alt_target": float((rs_a[keep] == 2).mean()), "alt_stop": float((rs_a[keep] == 1).mean()),
                              "alt_invalid": 0.0, "a_hold": float(hold_a[~keep].mean()), "alt_hold": float(hold_a[keep].mean())})
+        if key in ENTRY_WAITS:
+            arm_id, label = ENTRY_WAITS[key]
+            b = next(x for x in arms(key) if x.key == arm_id)
+            trb, _ = primary_trades(D, key, b, group)
+            if len(trb):
+                rb = trb[b.ret].to_numpy(dtype=np.float64)
+                rs_b = trb[b.reason].to_numpy()
+                early = ~signal_mask(tr, key, b.signal)
+                d = st.boot_diff(rb, D.month[trb["t"].to_numpy()], ra, m, D.n_months)
+                rows.append({"scenario": key, "group": group, "kind": "entry wait", "rule": label, "n_base": int(len(tr)),
+                             "n_taken": int(len(trb)), "share_taken": float(early.mean()),
+                             "a_mean_taken": float(ra.mean()), "a_mean_not_taken": float(ra[early].mean()) if early.any() else np.nan,
+                             "alt_mean": float(rb.mean()), "diff": d["diff"], "diff_lo": d["lo"], "diff_hi": d["hi"],
+                             "p_le0": d["p_le0"], "a_target": float((rs_a == TARGET).mean()),
+                             "alt_target": float((rs_b == TARGET).mean()), "alt_stop": float((rs_b == STOP).mean()),
+                             "alt_invalid": 0.0, "a_hold": float(hold_a.mean()),
+                             "alt_hold": float(trb[b.hold].to_numpy(dtype=np.float64).mean())})
     return pd.DataFrame(rows)
 
 
@@ -1271,12 +1352,22 @@ def sensitivities(D: Data, keys, group="PRIMARY") -> pd.DataFrame:
                             ("POST_R1", "regime = R1 among the last 30 sessions but not today")):
                 trg, ng = primary_trades(D, key, arm, g)
                 add(key, "regime reading", name, stats_row(D, trg, arm, ng))
-            for regs, name in ((("R2",), "after a panic (R1 in the last 30 sessions, not on the day): index still below its 200-day MA (R2)"),
-                               (("R3", "R4"), "after a panic (R1 in the last 30 sessions, not on the day): index back above its 200-day MA "
-                                              "(R3 or R4)")):
-                trg, ng = primary_trades(D, key, arm, "POST_R1", days=D.group_days(key, regs))
-                if len(trg):
-                    add(key, "regime reading", name, stats_row(D, trg, arm, ng))
+            # the trades of the row above (R1 among the last 30 sessions, not today) split by the state of the
+            # index on the signal day, so that the parts add up to it; the last two parts use what the index did
+            # next and only describe the result
+            trp, _ = primary_trades(D, key, arm, "POST_R1")
+            tp = trp["t"].to_numpy()
+            reg = D.regime[tp]
+            r34 = (reg == "R3") | (reg == "R4")
+            again = D.below200_within(30)[tp]
+            for name, m in (("after a panic, split: index still below its 200-day MA (R2)", reg == "R2"),
+                            ("after a panic, split: index back above its 200-day MA (R3 or R4)", r34),
+                            ("after a panic, split: back above, and below it again within the next 30 sessions "
+                             "(known only afterwards)", r34 & again),
+                            ("after a panic, split: back above, and still above it for the next 30 sessions "
+                             "(known only afterwards)", r34 & ~again)):
+                if m.any():
+                    add(key, "regime reading", name, stats_row(D, trp[m], arm))
 
         # ---- window
         if group == "PRIMARY":
@@ -1359,17 +1450,24 @@ def s04_extras(D: Data) -> pd.DataFrame:
     k = tr["x_k"].to_numpy(dtype=np.float64)
     for lo, hi, name in ((0, 1, "0-1 sessions after the reaction day"), (2, 4, "2-4 sessions after"), (5, 9, "5-9 sessions after")):
         sub = tr[(k >= lo) & (k <= hi)]
-        rows.append({"cut": "sessions since the reaction day", "bucket": name, **stats_row(D, sub, arm, boot=False)})
+        rows.append({"cut": "sessions since the reaction day", "bucket": name, **stats_row(D, sub, arm)})
     s = tr["x_surprise"].to_numpy(dtype=np.float64)
+    parts = {}
     for lo, hi in ((0.05, 0.10), (0.10, 0.25), (0.25, 0.50), (0.50, np.inf)):
-        sub = tr[(s > lo) & (s <= hi)]
-        rows.append({"cut": "EPS surprise", "bucket": f"{lo:.0%}..{hi:.0%}" if np.isfinite(hi) else f"> {lo:.0%}",
-                     **stats_row(D, sub, arm, boot=False)})
+        name = f"{lo:.0%}..{hi:.0%}" if np.isfinite(hi) else f"> {lo:.0%}"
+        parts[name] = tr[(s > lo) & (s <= hi)]
+        rows.append({"cut": "EPS surprise", "bucket": name, **stats_row(D, parts[name], arm)})
+    # the prompt ranks larger surprises higher ("larger surprises drift further"): smaller minus larger beats
+    for label, x, y in (("beats of 5% to 10% minus beats above 50%", parts["5%..10%"], parts["> 50%"]),
+                        ("beats of 5% to 25% minus beats above 25%", tr[(s > 0.05) & (s <= 0.25)], tr[s > 0.25])):
+        d = _diff(D, x, y, arm)
+        rows.append({"cut": "difference in excess", "bucket": label, "n_trades": len(x) + len(y),
+                     "excess": d["diff"], "ex_lo": d["lo"], "ex_hi": d["hi"], "ex_p": d["p_le0"]})
     g = tr["x_gap"].to_numpy(dtype=np.float64)
     for lo, hi in ((0.03, 0.06), (0.06, 0.10), (0.10, np.inf)):
         sub = tr[(g >= lo) & (g < hi)]
         rows.append({"cut": "report-day gap", "bucket": f"{lo:.0%}..{hi:.0%}" if np.isfinite(hi) else f">= {lo:.0%}",
-                     **stats_row(D, sub, arm, boot=False)})
+                     **stats_row(D, sub, arm)})
     return pd.DataFrame(rows)
 
 

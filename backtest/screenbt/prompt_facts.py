@@ -1,6 +1,6 @@
 """Counts quoted in the report's lists of problems in the prompt texts.
 
-    python -m screenbt.prompt_facts DATA_DIR RUN_DIR OUT_DIR [--price-only]
+    python -m screenbt.prompt_facts DATA_DIR RUN_DIR OUT_DIR [--price-only] [--fund=fund]
 
 Each row is one fact about how a rule of a prompt behaves on the data: how often the regime label changes,
 how many names the early-recovery screen offers after a panic, where the pullback screen's 100-day "support"
@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from . import analysis as an
+from .fundamentals import Q_LAG_DAYS, month_end_key
 
 
 def runs(labels: np.ndarray, value: str) -> np.ndarray:
@@ -34,7 +35,7 @@ def passers(D: an.Data, key: str, group: str = "PRIMARY") -> tuple[pd.DataFrame,
     return df, an.signal_mask(df, key, "pass") & an.universe_mask(df) & an.in_days(df, D.group_days(key, group))
 
 
-def facts(D: an.Data, panel_dir: Path | None, total_return: bool = True) -> pd.DataFrame:
+def facts(D: an.Data, panel_dir: Path | None, total_return: bool = True, fund_dir: Path | None = None) -> pd.DataFrame:
     rows: list[dict] = []
 
     def add(key: str, fact: str, value: float, n: int) -> None:
@@ -105,15 +106,38 @@ def facts(D: an.Data, panel_dir: Path | None, total_return: bool = True) -> pd.D
         add("S04", "share of technical passers whose 3-year EPS growth is undefined (EPS zero or negative at either end)",
             float((g == -1.0).mean()), int(m.sum()))
         add("S04", "share of technical passers with no 3-year EPS history", float(np.isnan(g).mean()), int(m.sum()))
+        # the EV/EBITDA cap is to be read with the post-report TTM EBITDA; here a quarter's statement counts as
+        # known only Q_LAG_DAYS after the quarter end (longer after a fiscal year end), so a signal that comes
+        # earlier sees the previous quarter's EBITDA
+        fd = Path(fund_dir) if fund_dir is not None else None
+        if fd is not None and (fd / "earnings_events.parquet").exists() and (fd / "statements.parquet").exists():
+            ee = pd.read_parquet(fd / "earnings_events.parquet", columns=["event_id", "sec_id", "period_end_date"])
+            ee["pkey"] = month_end_key(ee["period_end_date"])
+            ee = ee.set_index("event_id")
+            st = pd.read_parquet(fd / "statements.parquet", columns=["sec_id", "pkey", "a_idx"])
+            usable_from = st.groupby(["sec_id", "pkey"])["a_idx"].min()      # first session the quarter's figures are used
+            eid = df["x_event_id"].to_numpy(dtype=np.float64)[m]
+            t = df["t"].to_numpy()[m]
+            ok = np.isfinite(eid)
+            ev = ee.reindex(eid[ok].astype(np.int64))
+            a_idx = usable_from.reindex(pd.MultiIndex.from_arrays([ev["sec_id"].to_numpy(), ev["pkey"].to_numpy()]))
+            a_idx = a_idx.to_numpy(dtype=np.float64)
+            add("S04", "share of technical passers whose reported quarter's statement is not yet usable on the signal day "
+                f"(the EV/EBITDA cap then uses the previous quarter's EBITDA; statements count as known {Q_LAG_DAYS} days "
+                "after a quarter end, later after a fiscal year end)", float((~(a_idx <= t[ok])).mean()), int(ok.sum()))
+            days = np.asarray((D.dates[t[ok]] - pd.DatetimeIndex(ev["period_end_date"].to_numpy())).days, dtype=np.float64)
+            fin = np.isfinite(days)
+            add("S04", "days from the end of the reported quarter to the signal, median", float(np.median(days[fin])), int(fin.sum()))
     return pd.DataFrame(rows)
 
 
 def main(argv: list[str]) -> None:
     price_only = "--price-only" in argv
+    fund = [a.split("=", 1)[1] for a in argv if a.startswith("--fund=")]
     argv = [a for a in argv if not a.startswith("--")]
     data_dir, run_dir, out_dir = Path(argv[0]), Path(argv[1]), Path(argv[2])
     D = an.Data(run_dir)
-    out = facts(D, data_dir / "panel", total_return=not price_only)
+    out = facts(D, data_dir / "panel", total_return=not price_only, fund_dir=data_dir / (fund[0] if fund else "fund"))
     out_dir.mkdir(parents=True, exist_ok=True)
     out.to_csv(out_dir / "prompt_facts.csv", index=False, float_format="%.6g")
     print(f"prompt_facts: {len(out)} rows")

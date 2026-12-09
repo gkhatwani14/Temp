@@ -7,7 +7,10 @@ A double bootstrap. The signal months of a trade set are centred so that the tru
 centred months with the same circular six-month block scheme the report uses, and the report's own test
 (4,000-draw block bootstrap, 95 % range, one-sided p) is applied to each null history. The share of null
 histories in which the range excludes zero, or p falls below 0.05, is the error rate of the test at a
-nominal 5 %. A rate above 5 % means the ranges in the report are too narrow for that kind of trade set.
+nominal 5 %. A rate above 5 % means the ranges in the report are too narrow for that kind of trade set. The
+report's conclusions are one-sided ("the range lies above zero", nominal 2.5 %); `p_for_5pct` is the p below
+which a true zero is called significant in 5 % of the null histories, i.e. the threshold that would make the
+one-sided test honest at 5 %.
 
 The rows cover the pre-specified test of every screen (selection edge, arm A, own regime), the mean per
 trade of the same trades, the universe on panic sessions and the two-episode rows of the last 18 months.
@@ -58,7 +61,8 @@ def error_rates(values: np.ndarray, month: np.ndarray, n_months: int, seed: int 
     eff = float(c.sum() ** 2 / (c ** 2).sum())
     return {"signal_months": months, "effective_months": eff, "null_histories": int(keep.sum()),
             "range_excludes_zero": float(((lo > 0) | (hi < 0)).mean()), "range_above_zero": float((lo > 0).mean()),
-            "p_below_005": float((p < 0.05).mean())}
+            "p_below_005": float((p < 0.05).mean()), "p_below_002": float((p < 0.02).mean()),
+            "p_below_001": float((p < 0.01).mean()), "p_for_5pct": float(np.quantile(p, 0.05))}
 
 
 def main(run_dir: Path, out_dir: Path) -> None:

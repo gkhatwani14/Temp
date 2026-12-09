@@ -20,3 +20,5 @@ S04,share of technical passers with the gap floor less than 8% below the signal 
 S04,"gap floor below the signal close, median",0.0614824,6577
 S04,share of technical passers whose 3-year EPS growth is undefined (EPS zero or negative at either end),0.185799,6577
 S04,share of technical passers with no 3-year EPS history,0.0766307,6577
+S04,"share of technical passers whose reported quarter's statement is not yet usable on the signal day (the EV/EBITDA cap then uses the previous quarter's EBITDA; statements count as known 45 days after a quarter end, later after a fiscal year end)",0.770716,6577
+S04,"days from the end of the reported quarter to the signal, median",41,6577

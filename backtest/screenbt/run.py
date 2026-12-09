@@ -128,14 +128,19 @@ class Run:
             self.base_vq[tag] = bq
             del w
         self.base_fwd_vq: dict[int, np.ndarray] = {}
+        rag: dict[str, np.ndarray] = {}
         for k, fw in self.forwards().items():
             df[f"base_fwd{k}"] = _rowmean(np.where(self.U.strict, fw, np.nan))
+            rag[f"fwd{k}_val"], rag[f"fwd{k}_ptr"] = ragged_rows(self.U.strict, fw)
             df[f"mkt_fwd{k}"] = self.market_forward(k)
             bq = np.full((self.T, 5), np.nan)
             for q in range(5):
                 bq[:, q] = _rowmean(np.where(self.U.strict & (self.volq == q), fw, np.nan))
                 df[f"base_fwd{k}_vq{q}"] = bq[:, q]
             self.base_fwd_vq[k] = bq
+        # every strict-universe stock's forward return, session by session: the random same-day stocks that the
+        # forward table compares the picks' best 1 % with (analysis.top1_comparison) are drawn from here
+        np.savez(self.out / "universe_fwd.npz", **rag)
         df.reset_index().to_parquet(f, index=False)
         log(self.t0, "baseline table written")
         return df
@@ -343,6 +348,14 @@ class Run:
         b = base[f"base_{tag}_strict"].to_numpy()
         i = np.clip(entry_idx - 1, 0, self.T - 1)
         return np.where(entry_idx > 0, b[i], np.nan)
+
+
+def ragged_rows(mask: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The finite values inside `mask`, row by row: (values, offsets), row t being values[offsets[t]:offsets[t + 1]]."""
+    ok = mask & np.isfinite(values)
+    ptr = np.zeros(ok.shape[0] + 1, dtype=np.int64)
+    np.cumsum(ok.sum(axis=1), out=ptr[1:])
+    return values[ok].astype(np.float32), ptr
 
 
 def _rowmean(x: np.ndarray) -> np.ndarray:

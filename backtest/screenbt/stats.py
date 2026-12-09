@@ -8,6 +8,8 @@ from .sim import ENDED, INVALID, STOP, TARGET, TIME
 
 BLOCK_MONTHS = 6          # trades run up to six months, so whole half-year blocks of signal months are resampled
 N_BOOT = 4000
+MIN_DIFF_TRADES = 30      # a difference between two groups gets a range and a p only with at least this many
+MIN_DIFF_MONTHS = 5       # trades and signal months in each group: below that the resampling is not meaningful
 
 
 def trade_stats(ret: np.ndarray, reason: np.ndarray | None = None, hold: np.ndarray | None = None) -> dict:
@@ -80,11 +82,14 @@ def boot_mean(values, month, n_months: int, block: int = BLOCK_MONTHS, n_boot: i
 
 def boot_diff(values_a, month_a, values_b, month_b, n_months: int, block: int = BLOCK_MONTHS, n_boot: int = N_BOOT,
               seed: int = 11) -> dict:
-    """mean(A) - mean(B) under the same month resampling for both groups."""
+    """mean(A) - mean(B) under the same month resampling for both groups. With fewer than MIN_DIFF_TRADES
+    trades or MIN_DIFF_MONTHS signal months in either group only the difference itself is returned."""
     sa, ca = _month_sums(np.asarray(values_a, dtype=np.float64), np.asarray(month_a, dtype=np.int64), n_months)
     sb, cb = _month_sums(np.asarray(values_b, dtype=np.float64), np.asarray(month_b, dtype=np.int64), n_months)
     if ca.sum() == 0 or cb.sum() == 0:
         return {"diff": np.nan, "lo": np.nan, "hi": np.nan, "p_le0": np.nan}
+    if min(ca.sum(), cb.sum()) < MIN_DIFF_TRADES or min((ca > 0).sum(), (cb > 0).sum()) < MIN_DIFF_MONTHS:
+        return {"diff": sa.sum() / ca.sum() - sb.sum() / cb.sum(), "lo": np.nan, "hi": np.nan, "p_le0": np.nan}
     rng = np.random.default_rng(seed)
     idx = _block_index(n_months, block, n_boot, rng)
     a = sa[idx].sum(axis=1) / np.maximum(ca[idx].sum(axis=1), 1)

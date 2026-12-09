@@ -63,7 +63,7 @@ ARM_TEXT = {
     ("S03", "Bx"): "Next open, with the prompt's exit on a close below the breakout level on above-average volume",
     ("S03", "B"): "As written: buy-zone entry and failed-breakout exit",
     ("S03", "Bnv"): "Buy-zone entry, exit on any close below the breakout level",
-    ("S03", "A12"): "Next open with the other prompts' +12% / −8% bracket",
+    ("S03", "A12"): "Next open with the +12% / −8% bracket (allowed by the prompt when the pivot is within 8%)",
     ("S04", "A"): "Simple version: bought at the next open, +12% / −8% bracket",
     ("S04", "Be"): "The prompt's entry (not before the second session after the reaction day), bracket only",
     ("S04", "Bx"): "Next open, with the prompt's exit on a close below the gap floor",
@@ -425,6 +425,11 @@ class Report:
         d = x[x["diff"].notna()]
         return int((d.p_le0 < p_max).sum()), int((d.p_le0 > 1 - p_max).sum()), int(len(d))
 
+    def items_range_count(self) -> tuple[int, int]:
+        """Scorecard items over all screens whose 95 % range lies wholly above zero, and wholly below."""
+        x = self.T.get("scorecard_items")
+        return int((x.diff_lo > 0).sum()), int((x.diff_hi < 0).sum())
+
     def overlay_count(self, tier: str = "T1", p_max: float = 0.05) -> tuple[int, int, int]:
         """Single fundamental rules of one tier over all screens: (passers ahead, failers ahead, rules tested),
         each at the one-sided level p_max. The combined rows ("ALL modelled gates", "at least half") are left out."""
@@ -578,13 +583,14 @@ class Report:
                        pct(r.share_up, 0), spct(r.universe, 1), est(r.excess_vs_universe, r.ex_lo, r.ex_hi, 1), pval(r.ex_p)]
                 if vq:
                     row.append(est(r.excess_vs_same_vol, r.vq_lo, r.vq_hi, 1))
-                row += [est(r.excess_vs_index, r.ix_lo, r.ix_hi, 1), pct(r.top1_share, 0) if isnum(r.top1_share) else "n/a",
-                        spct(r.excess_without_top1, 1)]
+                row += [est(r.excess_vs_index, r.ix_lo, r.ix_hi, 1), f"{spct(r.top1_mean, 0)} / {spct(r.rand_top1_mean, 0)}",
+                        f"{spct(r.without_top1, 1)} / {spct(r.rand_without_top1, 1)}"]
                 rows.append(row)
         head = ["Screen", "Held", "Positions", "Picks", "Share up", "Any stock, same day", "Picks minus any stock (95% range)", "p"]
         if vq:
             head.append("Picks minus stocks of the same volatility (95% range)")
-        head += ["Picks minus index (95% range)", "Share of the summed edge from the best 1% of picks", "Edge without that 1%"]
+        head += ["Picks minus index (95% range)", "Best 1% of the set, edge: picks / random stocks bought the same days",
+                 "Other 99%, edge: picks / random stocks"]
         return table(head, rows, "ll" + "r" * (len(head) - 2))
 
     def t_exits(self, key: str, group: str = "PRIMARY") -> str:
@@ -654,10 +660,14 @@ class Report:
         d = d[_has(d.set, set_part)]
         rows = []
         for _, r in d.iterrows():
-            rows.append([SHORT[r.scenario] if key is None else "", RULE_TEXT.get(r.rule, r.rule), pct(r.share_of_gate_passers, 0), num(r.removed_trades),
+            rows.append([SHORT[r.scenario] if key is None else "", RULE_TEXT.get(r.rule, r.rule),
+                         f"{pct(r.share_alone, 0)} / {pct(r.share_of_gate_passers, 0)}", num(r.removed_trades),
                          spct(r.removed_excess), spct(r.kept_excess), est(r["diff"], r.diff_lo, r.diff_hi), pval(r.p_le0)])
-        head = ["Screen", "Exclusion rule", "Share of gate passers it flags", "Trades it alone removes", "Edge of the removed trades",
-                "Edge of the kept trades", "Kept minus removed (95% range)", "Share of resamples in which the rule did not help"]
+        alone = set_part == "alone"
+        head = ["Screen", "Exclusion rule", "Share of gate passers it flags: alone / with other rules too",
+                "Trades from the stock-days only this rule flags (traded on their own)" if alone else "Trades from the stock-days it flags",
+                "Edge of those trades", "Edge of the kept trades", "Kept minus those trades (95% range)",
+                "Share of resamples in which the rule did not help"]
         if key is not None:
             rows = [r[1:] for r in rows]
             head = head[1:]
@@ -828,9 +838,10 @@ class Report:
             row = [cap(r.cut) if first else "", cap(r.bucket)]
             if share:
                 row.append(pct(r.share_of_signals, 0) if isnum(r.get("share_of_signals")) else "")
+            few = isnum(r.get("eff_months")) and r.eff_months < MIN_EFF_MONTHS      # too few months for a range
             row += [num(r.n_trades), pct(r.target) if isnum(r.get("target")) else "", spct(r["mean"]) if isnum(r.get("mean")) else "",
-                    est(r.excess, r.get("ex_lo"), r.get("ex_hi")) if isnum(r.get("excess")) else "",
-                    pval(r.ex_p) if isnum(r.get("ex_p")) else ""]
+                    (spct(r.excess) if few else est(r.excess, r.get("ex_lo"), r.get("ex_hi"))) if isnum(r.get("excess")) else "",
+                    pval(r.ex_p) if isnum(r.get("ex_p")) and not few else ""]
             rows.append(row)
         head = ["Split", "Bucket"] + (["Share of signals"] if share else []) + ["Trades", "Target hit", "Mean per trade",
                                                                                 "Selection edge (95% range)", "p"]
@@ -849,7 +860,8 @@ class Report:
                  "fails only g_gap": "Passes every gate except the report-day gap of 3% or more",
                  "fails only g_held": "Passes every gate except \"gap held on every close since\""}
         rows = [[names.get(r.set, cap(r.set)), num(r.n_trades), pct(r.target), spct(r["mean"]), est(r.excess, r.ex_lo, r.ex_hi),
-                 pval(r.ex_p), est(r.diff_kept_minus_set, r.diff_lo, r.diff_hi)] for _, r in g.iterrows()]
+                 pval(r.ex_p), est(r.diff_kept_minus_set, r.diff_lo, r.diff_hi)] if not str(r.set).startswith("difference") else
+                [cap(r.set), num(r.n_trades), "", "", est(r.excess, r.ex_lo, r.ex_hi), pval(r.ex_p), ""] for _, r in g.iterrows()]
         return table(["Stock-days traded instead of the full gate", "Trades", "Target hit", "Mean per trade", "Selection edge (95% range)",
                       "p", "Full gate minus this set (95% range)"], rows)
 

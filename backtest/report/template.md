@@ -383,7 +383,7 @@ sessions, and stocks more than 20% below their 52-week high.
 
 The nervous uptrend (R3) carried the result: {{ est(H('S02', 'A', 'R3')['mean'], H('S02', 'A', 'R3').mean_lo, H('S02', 'A', 'R3').mean_hi) }} per trade, against
 {{ est(H('S02', 'A', 'R4')['mean'], H('S02', 'A', 'R4').mean_lo, H('S02', 'A', 'R4').mean_hi) }} in the calm uptrend (R4). Any stock showed the same split
-({{ spct(H('S02', 'A', 'R3').base) }} and {{ spct(H('S02', 'A', 'R4').base) }}).
+({{ spct(H('S02', 'A', 'R3').base) }} and {{ spct(H('S02', 'A', 'R4').base) }}).{{ check(H('S02', 'A', 'R3')['mean'] > H('S02', 'A', 'R4')['mean'] and H('S02', 'A', 'R3').base > H('S02', 'A', 'R4').base, 'S02 and any stock: R3 above R4') }}
 
 **Which rules earn their place** (exploratory)
 
@@ -647,7 +647,7 @@ one cell among many that were looked at, on few trades, so it is worth watching 
 4. **The EV/EBITDA cap could not be tested as the prompt specifies it.** The prompt replaces the below-history
    valuation gate with a cap at the 75th percentile of the stock's own five-year range, recalculated with the
    post-report trailing EBITDA, so that a stock may re-rate after a beat. In this back-test a quarter's statement
-   counts as known only 45 days after the quarter ends, so for {{ pct(PF('S04', 'not yet usable on the signal day').value, 0) }} of the signals the multiple was computed with
+   counts as known only 45 days after the quarter ends (later after a fiscal year end), so for {{ pct(PF('S04', 'not yet usable on the signal day').value, 0) }} of the signals the multiple was computed with
    the previous quarter's EBITDA (the median signal came {{ num(PF('S04', 'days from the end of the reported quarter').value) }} days after the quarter end). That makes a stock that has
    just beaten look more expensive than the prompt intends. Measured that way, the trades that passed the cap
    trailed those that failed it by {{ pp(abs(FO('S04', 'P75')['diff'])) }} points (range {{ pp(abs(FO('S04', 'P75').diff_hi)) }} to {{ pp(abs(FO('S04', 'P75').diff_lo)) }}) against any stock. Whether the cap as
@@ -1035,11 +1035,14 @@ group they are ordered by how much they are likely to matter.
      this up for S04 and S00.
 2. **Decide whether the hard gates are gates.** **[measured, text]** With the fundamental hard gates
    that can be rebuilt, nothing passes on {{ pct(FU('S02', 'unknown = pass').share_zero, 0) }} of sessions for S02, {{ pct(FU('S04', 'unknown = pass').share_zero, 0) }} for S04 and {{ pct(min(FU(k, 'unknown = pass').share_zero for k in ('S00', 'S01', 'S03')), 0) }} to {{ pct(max(FU(k, 'unknown = pass').share_zero for k in ('S00', 'S01', 'S03')), 0) }} for the others;
-   the gates that could not be rebuilt would raise these shares. The "Soft Pass" then turns an empty screen into a
-   full buy-style report on a stock that failed a hard gate, so the gates are not really gates. There are two
-   consistent ways out, and the data points to a different one for different prompts (section 6.4):
-   * (a) keep the gates and output "no trade today" and a watchlist, with no entry, target or stop. This suits S04,
-     where the stocks that passed every rebuilt gate did clearly better than the technical module alone
+   the gates that could not be rebuilt would raise these shares. The prompts already call an empty table
+   information and keep the closest misses as a watchlist, but they then write the full Stage 2 report, with an
+   entry, a target and a stop, on the closest match, flagged as a "Soft Pass". The hard gates therefore decide the
+   label of the report, not whether a trade is proposed. There are two consistent ways out, and the data points to
+   a different one for different prompts (section 6.4):
+   * (a) keep the gates, the empty-table rule and the watchlist, but drop the Stage 2 report on the closest match
+     (no entry, target or stop). This suits S04, where the stocks that passed every rebuilt gate did better than the
+     technical module alone
      ({{ spct(T1('S04', 'unknown = pass').excess) }} against {{ spct(H('S04').excess) }} relative to any stock, on {{ num(T1('S04', 'unknown = pass').n_trades) }} trades);
    * (b) keep as hard gates only the ones meant to exclude distress (free cash flow, leverage) and turn the growth
      and valuation gates into scored items, so that the table is rarely empty. This suits S01 and S02, where the
@@ -1057,16 +1060,19 @@ group they are ordered by how much they are likely to matter.
    one, nor what happens when a stock opens below it. On a closing basis the result was slightly better in all five
    screens ({{ spct(min(P(k, 'closing basis')['diff'] for k in KEYS)) }} to {{ spct(max(P(k, 'closing basis')['diff'] for k in KEYS)) }} per trade), never by a confirmed margin. Either is defensible; it has to be stated.
 5. **Give the model the candidate list instead of asking it to find one.** **[text]** Every technical module needs
-   daily price history for each of about 2,000 stocks. The sources the prompts name do not supply that, so a model
-   working from web searches will screen whatever names it happens to find, and two runs will not agree. The
+   daily price history for each of about 2,000 stocks. The prompts name no source for prices, and a model working
+   from web searches cannot pull and process that history, so it will screen whatever names it happens to find,
+   and two runs will not agree. The
    modules in `screenbt/scenarios/` compute each pass list from daily bars; a script of that kind, fed with current
    prices, can hand the model the day's candidates and leave it the fundamental and qualitative work it is suited
    to.
 6. **Keep a log.** For every live run, record the date, the regime, the pick, the entry, and what an equal-weighted
    basket of large caps did from the same open. That is the only way to measure the part this back-test cannot see:
    what the model itself adds or subtracts.
-7. **Say what a gate that cannot be evaluated means.** **[text, measured]** None of the prompts says whether a
-   hard gate passes or fails when its input cannot be found, and the choice matters: for S02 it moves the share of
+7. **Say what a gate that cannot be evaluated means.** **[text, measured]** Apart from the leverage gate (a
+   net-cash company passes) and the EV/EBITDA gate (marked "not evaluable", and passing only when one of its
+   options is met), the prompts do not say whether a hard gate passes or fails when its input cannot be found,
+   and the choice matters: for S02 it moves the share of
    sessions with nothing left from {{ pct(FU('S02', 'unknown = pass').share_zero, 0) }} to {{ pct(FU('S02', 'unknown = fail').share_zero, 0) }}, and for S04 the number of trades that pass everything from
    {{ num(T1('S04', 'unknown = pass').n_trades) }} to {{ num(T1('S04', 'unknown = fail').n_trades) }}. Financial companies need their own substitutes for the free-cash-flow and EV/EBITDA gates.
 8. **Say whether a stock that has just been sold may be picked again.** **[text, measured]** None of the prompts
@@ -1097,29 +1103,35 @@ group they are ordered by how much they are likely to matter.
 ### 9.2 S01 Early-Stage Recovery
 
 1. **Use it on panic sessions only.** **[measured]** Results in R2 were lower ({{ spct(H('S01', 'A', 'SECONDARY')['mean']) }} per trade) and in the weeks
-   after a panic, once the panic reading has gone, close to nothing ({{ spct(S('S01', 'but not today')['mean']) }}). The scenario's name
-   describes a period in which it did not work in this sample.
+   after a panic, once the panic reading has gone, close to nothing ({{ spct(S('S01', 'but not today')['mean']) }}): {{ spct(S('S01', 'split: index still below')['mean']) }} while the index was still
+   below its 200-day average, {{ spct(S('S01', 'split: index back above')['mean']) }} once it was back above, where the prompt's own table already
+   marks the screen off-regime.
 2. **Buy at the next open; make the limit order optional and say what happens when it does not fill.**
    **[measured]** The limit would have filled on {{ pct(P('S01', 'day-limit').share_taken, 0) }} of the trades, and the ones it missed were the stronger half
    ({{ spct(P('S01', 'day-limit').a_mean_not_taken) }} against {{ spct(P('S01', 'day-limit').a_mean_taken) }} when both are bought at the open). **[text]** The entry rule gives no order validity and no
    rule for a stock that never comes back.
-3. **Define "higher low" and take weight off it.** **[text, exploratory]** The scorecard's 2-point item is not
-   defined, and under the reading used here it made no difference ({{ esti(SI('S01', 'higher_low')['diff'], SI('S01', 'higher_low').diff_lo, SI('S01', 'higher_low').diff_hi) }}). "20-day
+3. **Say how the pullback low and the capitulation low are found, and take weight off "higher low".**
+   **[text, exploratory]** The scorecard's 2-point item is defined only as the most recent pullback low lying above
+   the capitulation low, and under the reading used here (a swing low above the 30-session low) it made no difference ({{ esti(SI('S01', 'higher_low')['diff'], SI('S01', 'higher_low').diff_lo, SI('S01', 'higher_low').diff_hi) }}). "20-day
    average rising" went with worse results ({{ esti(SI('S01', 'ma20_rising')['diff'], SI('S01', 'ma20_rising').diff_lo, SI('S01', 'ma20_rising').diff_hi) }}) and should not earn a point.
 4. **Keep the chase guard; the other two exclusions can go.** **[exploratory]** The trades the chase guard removes
-   did worse than the ones kept ({{ spct(EX('S01', 'chase').removed_excess) }} against {{ spct(EX('S01', 'chase').kept_excess) }} relative to any stock). The relapse guard made no
-   difference and the carry-over rule applied to {{ num(EX('S01', 'carryover').removed_trades) }} trades in eight years.
-5. **Treat it as a bracket trade, not a holding.** **[measured]** Held six months, the picks trailed the index by
-   {{ pp(abs(F('S01', 126).excess_vs_index), 1) }} points (range {{ pp(abs(F('S01', 126).ix_hi), 1) }} to {{ pp(abs(F('S01', 126).ix_lo), 1) }}).
+   did worse than the ones kept ({{ spct(EX('S01', 'chase').removed_excess) }} against {{ spct(EX('S01', 'chase').kept_excess) }} relative to any stock; the difference is not
+   confirmed). The relapse guard made no difference, and the stock-days that only the carry-over rule removes gave
+   {{ num(EX('S01', 'carryover').removed_trades) }} trades in eight years, too few to judge.
+5. **Treat it as a bracket trade, not a holding.** **[exploratory]** On the same entries the bracket's edge over
+   any stock was {{ spct(H('S01').excess) }} per trade, while holding the picks six months left them {{ pp(abs(F('S01', 126, basis='bracket').excess_vs_universe), 1) }} points behind any stock
+   (range {{ rng(F('S01', 126, basis='bracket').ex_lo, F('S01', 126, basis='bracket').ex_hi, 1, pts) }}). Both trailed the index: by {{ pp(abs(H('S01').vs_mkt), 1) }} points per bracket trade, and by
+   {{ pp(abs(F('S01', 126, basis='bracket').excess_vs_index), 1) }} points over six months.{{ check(H('S01').excess > 0 > F('S01', 126, basis='bracket').excess_vs_universe and H('S01').vs_mkt < 0 and F('S01', 126, basis='bracket').excess_vs_index < 0 and EX('S01', 'chase').diff_lo < 0, 'S01: bracket edge positive, held behind; both behind the index; chase unconfirmed') }}
 
 ### 9.3 S02 Pullback in an Uptrend
 
 1. **Trade it simply: next open, +12% / −8%, nothing else.** **[measured]** This is the version whose average trade
    had a range above zero. Any stock bought on the same days had one too, so expect the regime's result, not more.
 2. **Remove the moving-average exit.** **[exploratory]** It ended {{ pct(H('S02', 'Bx').invalid, 0) }} of trades early and lowered the average by
-   {{ pp(abs(P('S02', '200-day')['diff'])) }} points (range {{ pp(abs(P('S02', '200-day').diff_hi)) }} to {{ pp(abs(P('S02', '200-day').diff_lo)) }}). **[text]** The stocks this screen selects sit just above those averages by
-   construction, so the reward-to-risk check in the prompt, which uses the −8% stop, describes a trade that the
-   exit rule usually ends first.
+   {{ pp(abs(P('S02', '200-day')['diff'])) }} points (range {{ pp(abs(P('S02', '200-day').diff_hi)) }} to {{ pp(abs(P('S02', '200-day').diff_lo)) }}). **[text]** The prompt puts the stop below the 100-day average (or a prior
+   breakout level) and also exits on a close below that level or below the 200-day average. For a stock 3% to 10%
+   below its 50-day average that level is usually close by, or already above the price, so this exit, not the
+   +12% / −8% bracket, decides most trades.{{ check(H('S02', 'Bx').invalid > 0.5, 'S02: the moving-average exit ends most trades') }}
 3. **Do not wait for the turn signal.** **[exploratory]** Trades on turn-signal days did no better
    ({{ esti(P('S02', 'turn-signal')['diff'], P('S02', 'turn-signal').diff_lo, P('S02', 'turn-signal').diff_hi) }}) and waiting discards {{ pct(1 - H('S02', 'Be').n_signals / H('S02').n_signals, 0) }} of the signals.
 4. **Define "the pullback", then narrow or drop the distribution guard.** **[text, measured]** As read here it
@@ -1132,10 +1144,10 @@ group they are ordered by how much they are likely to matter.
 7. **Expect more from the nervous uptrend than from the calm one.** **[measured]** {{ spct(H('S02', 'A', 'R3')['mean']) }} per trade in R3 against
    {{ spct(H('S02', 'A', 'R4')['mean']) }} in R4, the same split as for any stock.
 8. **Fix two definitions.** **[text]** Write the relative-strength test as the stock's close over its close six
-   months earlier, divided by the same ratio for the index; as written (a ratio of the two returns) it gives the
-   opposite answer whenever the index fell over six months, which was so on {{ pct(PF('S02', 'own regime').value, 0) }} of this prompt's sessions. And
-   set the stop at 8% below entry instead of below the 100-day average, which {{ pct(PF('S02', 'closing below their 100-day').value, 0) }} of the picks were already
-   below.
+   months earlier, divided by the same ratio for the index (the reading used here); read as a ratio of the two
+   returns, as the wording allows, it gives the opposite answer whenever the index fell over six months, which was
+   so on {{ pct(PF('S02', 'own regime').value, 0) }} of this prompt's sessions. And set the stop at 8% below entry instead of below the 100-day
+   average, which the price was already below on {{ pct(PF('S02', 'closing below their 100-day').value, 0) }} of the signal days.
 
 ### 9.4 S03 Momentum Breakout
 
@@ -1143,16 +1155,20 @@ group they are ordered by how much they are likely to matter.
    and over eight years it broke even: negative in every year from 2018 to 2022, positive from 2023 on. No bracket
    that was tried changed this (section 6.2).
 2. **If you keep it, test a version that lets winners run.** **[exploratory]** Held for six months the picks beat
-   the average stock by {{ pp(F('S03', 126).excess_vs_universe, 1) }} points (range {{ pp(F('S03', 126).ex_lo, 1) }} to {{ pp(F('S03', 126).ex_hi, 1) }}), nearly all of it from the best 1% of picks, which a +15%
-   target sells early. The price of holding is drawdown: {{ pct(X('S03', 'hold 126 sessions').mae_worse_than_20pct, 0) }} of those positions were down 20% or more at some
+   the average stock by {{ pp(F('S03', 126).excess_vs_universe, 1) }} points (range {{ pp(F('S03', 126).ex_lo, 1) }} to {{ pp(F('S03', 126).ex_hi, 1) }}). That advantage is broad, not a few outliers (section 6.6),
+   and the +15% / −10% bracket gives most of it up through its stop as well as its target: in the exit study, which
+   sets each rule against random stocks under the same rule, the picks' advantage shrinks from {{ spct(X('S03', 'hold 126 sessions').excess) }} held to
+   {{ spct(X('S03', '+15 % / -10 %').excess) }} per trade with the bracket. The price of holding is drawdown: {{ pct(X('S03', 'hold 126 sessions').mae_worse_than_20pct, 0) }} of those positions were down 20% or more at some
    point. This needs a forward test at small size before it is trusted.
 3. **Prefer plain new 52-week highs; drop the base breakouts below the 52-week high.** **[exploratory]** The small
    advantage sat in continuation highs ({{ spct(K3('at most 5 sessions old').excess) }}); base breakouts below the 52-week high showed
    {{ spct(K3('below the 52-week high').excess) }}.
-4. **Define the breakout day, the pivot and the base.** **[text]** The prompt uses three different distance rules
-   around the pivot and does not say which of several breakouts inside the ten-session window counts. The
-   "late-stage base" exclusion cannot be applied until a base count and the start of the trend are defined. The
-   entry rule (within 5% of the pivot) and the screen (up to 10% above it) should use the same limit.
+4. **Define the base, the breakout day and the retest.** **[text]** The prompt equates the pivot with the base
+   high, but it does not say how a base is delimited, what the pivot is for a plain new 52-week high, or which of
+   several breakouts inside the ten-session window counts. The "late-stage base" exclusion cannot be applied until a
+   base count and the start of the trend are defined. The screen admits stocks up to 10% above the pivot, while the
+   entry rule buys only within 5% of it or on a low-volume retest that it does not define: define the retest, or
+   write the Stage 2 report only on names that can be bought on the day.{{ check(X('S03', '+15 % / -10 %').excess < X('S03', 'hold 126 sessions').excess / 2, 'S03: the bracket gives up most of the held advantage') }}
 5. **Reconsider the two exclusions.** **[exploratory]** Stocks with RSI above 80 and stocks more than 10% above the
    pivot did no worse than the ones kept ({{ spct(EX('S03', 'rsi_gt80').removed_excess) }} and {{ spct(EX('S03', 'extended').removed_excess) }} against {{ spct(EX('S03', 'extended').kept_excess) }}).
 6. **Use the FY1 revision to rank.** **[exploratory]** It was the one scorecard item with a hint of value
@@ -1177,15 +1193,19 @@ group they are ordered by how much they are likely to matter.
    {{ spct(X('S04', 'stop -8 % only (no target)')['mean'], 1) }} (range {{ spct(X('S04', 'stop -8 % only (no target)').mean_lo, 1) }} to {{ spct(X('S04', 'stop -8 % only (no target)').mean_hi, 1) }}); its advantage over random stocks under the same rule ({{ pp(X('S04', 'stop -8 % only (no target)').excess, 1) }} points)
    is not confirmed.
 6. **Keep the fundamental gates here, and accept "no trade".** **[exploratory]** This is the one screen where the
-   stocks that passed every rebuilt gate did clearly better ({{ num(T1('S04', 'unknown = fail').n_trades) }} to {{ num(T1('S04', 'unknown = pass').n_trades) }} trades, so a thin result). It argues for
-   replacing the Soft Pass by "no trade" in this prompt, not for loosening the gates.
-7. **Drop the EV/EBITDA cap.** **[exploratory]** Stocks above the 75th percentile of their own five-year range
-   did better, not worse: the trades that passed the cap trailed those that failed it by {{ pp(abs(FO('S04', 'P75')['diff'])) }} points (range
-   {{ pp(abs(FO('S04', 'P75').diff_hi)) }} to {{ pp(abs(FO('S04', 'P75').diff_lo)) }}). The cap also contradicts the prompt's own expectation that a strong report re-rates the stock.
+   stocks that passed every rebuilt gate beat any stock bought the same day with a range above zero
+   ({{ num(T1('S04', 'unknown = fail').n_trades) }} to {{ num(T1('S04', 'unknown = pass').n_trades) }} trades, so a thin result). It argues for dropping the Stage 2 report on a Soft Pass in this
+   prompt, not for loosening the gates.
+7. **Re-test the EV/EBITDA cap with post-report EBITDA before keeping or dropping it.** **[exploratory]** As tested
+   here, with the previous quarter's EBITDA for {{ pct(PF('S04', 'not yet usable on the signal day').value, 0) }} of the signals, stocks above the 75th percentile of their
+   own five-year range did better: the trades that passed the cap trailed those that failed it by {{ pp(abs(FO('S04', 'P75')['diff'])) }} points
+   (range {{ pp(abs(FO('S04', 'P75').diff_hi)) }} to {{ pp(abs(FO('S04', 'P75').diff_lo)) }}). The prompt's cap uses the post-report figure, which the statement data here does not
+   supply in time.
 8. **Do not reward the size of the surprise.** **[exploratory]** Beats of more than 50% did worse than beats of 5%
    to 10% ({{ spct(K4('> 50%').excess) }} against {{ spct(K4('5%..10%').excess) }} relative to any stock).
 9. **Define the event.** **[text]** Say what "guidance raised" means (which guidance, against what, by how much),
-   that the reaction day is the first session after the release, and whether a stock with zero or negative
+   that the "report day" on which the gap, the volume and the day count are measured is the first session after
+   the release (only the stop rule glosses it as the gap day), and whether a stock with zero or negative
    earnings passes the three-year growth gate ({{ pct(PF('S04', 'undefined').value, 0) }} of the technical passers).
 
 ### 9.6 The oversold prompt
@@ -1202,8 +1222,9 @@ You did not ask for changes to this one. Three observations from the control run
    for the fixed bracket. Most of that difference is shared by random stocks under the same rule ({{ spct(X('S00', 'stop 2 x ATR, target 3 x ATR').control_mean, 1) }}); the
    picks' own advantage under it is {{ pp(X('S00', 'stop 2 x ATR, target 3 x ATR').excess, 1) }} points (range {{ pp(X('S00', 'stop 2 x ATR, target 3 x ATR').ex_lo, 1) }} to {{ pp(X('S00', 'stop 2 x ATR, target 3 x ATR').ex_hi, 1) }}). It is one of twelve exit rules tried on
    each screen and it is in-sample: worth a forward test, not yet a rule.
-3. **Two of its rules do no visible work.** **[exploratory]** The exclusion of stocks more than 25% below their
-   50-day average removes trades that did no worse (and on the panic days when the index itself is more than 10%
+3. **Two of its rules do no visible work on average.** **[exploratory]** On the days it applies, the exclusion of
+   stocks more than 25% below their 50-day average removes trades that did no worse (and on the panic days when the
+   index itself is more than 10%
    below its 50-day average, the stocks let back in only by that exception did somewhat worse than the other picks,
    {{ spct(X0('kept only because of the switch').excess) }} against {{ spct(X0('other picks on the same panic days').excess) }} relative to any stock, without a confirmed difference), and waiting for stabilisation before entry made no difference
    to the average trade ({{ esti(X0('waiting minus')['mean'], X0('waiting minus').mean_lo, X0('waiting minus').mean_hi) }}) while it cost the picks their lead over stocks bought the same day.
@@ -1251,8 +1272,9 @@ market": none of the five screens has shown that.
 
 {{ t_variants('S04') }}
 
-The second row of the last table assumes the revision was already known on the reaction day. It uses up to a week
-of information that was not available and is an upper bound, not a tradable rule.
+The second row of the last table treats the revision visible nine sessions after the reaction day as known on the
+reaction day. It uses up to nine sessions of information that was not available and is an upper bound, not a
+tradable rule.
 
 ## Appendix B. Year by year
 

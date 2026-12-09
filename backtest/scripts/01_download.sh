@@ -50,6 +50,8 @@ for g in "${GROUPS_TO_RUN[@]}"; do
     ref)
       fetch "$DATA_DIR/ref/vix_cboe.csv"     "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv" 100000
       fetch "$DATA_DIR/ref/fred_sp500.csv"   "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500" 10000
+      # the next three files are kept for reference only: no step reads them (the security type comes from the
+      # DoltHub symbol table)
       fetch "$DATA_DIR/ref/ff_daily.zip"     "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip" 100000
       fetch "$DATA_DIR/ref/nasdaqlisted.txt" "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt" 100000
       fetch "$DATA_DIR/ref/otherlisted.txt"  "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt" 100000

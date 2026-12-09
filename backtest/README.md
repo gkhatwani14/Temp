@@ -41,8 +41,12 @@ pytest backtest/tests
 bash backtest/scripts/run_all.sh /path/to/an/empty/data/folder
 ```
 
-The downloads need about 6 GB of disk and the run about 12 GB of memory. The data sources are public and
-are updated by their maintainers, so a rebuild at a later date extends the window and can change numbers
+The downloads need about 6 GB of disk and the files derived from them (price panel, fundamentals cache, two
+sets of event tables) about 9 GB more, so allow about 15 GB in the data folder; the run needs about 12 GB of
+memory. Run the script in the shell where the virtual environment above is active (or set
+`PYTHON=/path/to/.venv/bin/python`): Python is started with `-I`, so `screenbt` is found only through the
+editable install. The run rewrites `results/` and `REPORT.md` in place. The data sources are public and are
+updated by their maintainers, so a rebuild at a later date extends the window and can change numbers
 slightly.
 
 ## Reading the results

@@ -3,15 +3,16 @@
 #
 # Usage: bash backtest/scripts/run_all.sh DATA_DIR
 #
-# Needs about 12 GB of memory and 6 GB of disk; the whole chain takes roughly an hour on 4 cores, most of it
-# in the downloads. The downloaded files are data, not code: Python is started with -I so that nothing in
-# the data directory can be imported.
+# Needs about 12 GB of memory and about 15 GB of disk (6 GB of downloads, 9 GB of derived files). The
+# downloaded files are data, not code: Python is started with -I so that nothing in the data directory can be
+# imported. -I also ignores PYTHONPATH, so screenbt is found only through the editable install: run this in the
+# shell where that virtual environment is active, or set PYTHON=/path/to/.venv/bin/python.
+# The run rewrites results/ and REPORT.md in place.
 set -euo pipefail
 DATA_DIR="$(cd "${1:?usage: run_all.sh DATA_DIR}" && pwd)"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 PY="${PYTHON:-python3} -I"
 cd "$HERE"
-export PYTHONPATH="$HERE"
 
 bash scripts/01_download.sh "$DATA_DIR"
 $PY scripts/02_fetch_symbol.py "$DATA_DIR"            # only fetches when the symbol export of step 1 failed
@@ -25,7 +26,7 @@ $PY -m screenbt.run "$DATA_DIR" "$DATA_DIR/run"                       # event ta
 $PY -m screenbt.analysis "$DATA_DIR/run" results/tables
 $PY -m screenbt.exits "$DATA_DIR" "$DATA_DIR/run" results/tables
 $PY -m screenbt.calibration "$DATA_DIR/run" results/tables          # error rate of the bootstrap ranges
-$PY -m screenbt.prompt_facts "$DATA_DIR" "$DATA_DIR/run" results/tables   # counts quoted in the prompt-problem lists
+$PY -m screenbt.prompt_facts "$DATA_DIR" "$DATA_DIR/run" results/tables --fund=fund   # counts quoted in the prompt-problem lists
 
 $PY -m screenbt.run "$DATA_DIR" "$DATA_DIR/run_px" --price-only       # the same on price-only returns
 $PY -m screenbt.analysis "$DATA_DIR/run_px" results/tables_price_only

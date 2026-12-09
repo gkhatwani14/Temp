@@ -3,8 +3,9 @@
 Hard gates     G1 latest quarterly report within the last 10 sessions
                G2 EPS surprise > +5 % vs consensus AND guidance raised. Company guidance is not available
                   historically; the prompt's own substitute is used for every stock: FY1 consensus EPS raised
-                  by >= 3 % since the report (measured on the first consensus snapshot published after the
-                  reaction day, so the gate can only pass once that snapshot exists)
+                  by >= 3 % since the report (on each signal day, the latest snapshot dated on or after the
+                  reaction day that is already visible, against the last one before the announcement, so the
+                  gate can only pass once a post-report snapshot exists)
                G3 report-day gap >= +3 % (open vs prior close)
                G4 gap held: every close since the report above the pre-report close and the report-day low
 Exclusions     X1 low-quality beat (one-offs) - not reproducible, not applied
@@ -35,10 +36,12 @@ MAX_RUN = 0.20
 
 def build(ctx: Context, min_surprise: float = MIN_SURPRISE, min_fy1: float = MIN_FY1_RAISE, min_gap: float = MIN_GAP,
           revision_hindsight: bool = False) -> Signals:
-    """revision_hindsight=True (sensitivity only): the FY1-revision test uses the first consensus snapshot after
-    the report from the reaction day on, i.e. before that snapshot was published. It stands in for a user who
-    reads the raised guidance in the release itself, and it is an upper bound because it borrows the analysts'
-    reaction from up to a week ahead."""
+    """revision_hindsight=True (sensitivity only): the FY1-revision test uses the latest consensus snapshot visible
+    by the ninth session after the reaction day and treats it as known from the reaction day on. It stands in for a
+    user who reads the raised guidance in the release itself, and it is an upper bound because it borrows up to
+    nine sessions of the analysts' reaction. By default the test uses, on each signal day, the latest snapshot
+    dated on or after the reaction day that is already visible, so a stock that fails on the first post-report
+    snapshot can pass on a later one within the window."""
     p, f = ctx.panel, ctx.feat
     T, S = p.shape
     ev = ctx.events

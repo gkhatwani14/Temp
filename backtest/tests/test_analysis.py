@@ -159,3 +159,38 @@ def test_boot_mean_weights():
     assert st.boot_mean(v, month, 12)["mean"] == pytest.approx(0.025)
     b = st.boot_mean(v, month, 12, weights=w)
     assert b["mean"] == pytest.approx(0.0) and b["n"] == 400
+
+
+def test_top1_comparison_sets_the_picks_against_random_same_day_stocks():
+    T, N = 50, 200
+    rng = np.random.default_rng(3)
+    vals = np.exp(rng.normal(0.0, 0.4, (T, N))) - 1.0                 # right-skewed forward returns
+    D = fake_data(T)
+    D._ufwd = {"fwd126_val": vals.ravel().astype(np.float32), "fwd126_ptr": np.arange(T + 1, dtype=np.int64) * N}
+    D.base = D.base.assign(base_fwd126=vals.mean(axis=1))
+    t = np.repeat(np.arange(T), 20)
+    ex = vals[t, rng.integers(0, N, len(t))] - vals.mean(axis=1)[t]    # picks without skill
+    out = an.top1_comparison(D, ex, t, 126)
+    s = np.sort(ex)[::-1]
+    assert np.isclose(out["top1_mean"], s[:10].mean()) and np.isclose(out["without_top1"], s[10:].mean())
+    # the best 1 % of any skewed set lies far above its mean, so without it any set trails the average stock
+    assert out["top1_mean"] > 1.0 and out["rand_top1_mean"] > 1.0 and out["rand_without_top1"] < 0
+    assert abs(out["without_top1"] - out["rand_without_top1"]) < out["rand_wo_hi"] - out["rand_wo_lo"]
+    # ten points of skill move the picks' other 99 % clear of the random sets, whose draws do not change
+    skilled = an.top1_comparison(D, ex + 0.10, t, 126)
+    assert np.isclose(skilled["rand_without_top1"], out["rand_without_top1"])
+    assert skilled["without_top1"] > skilled["rand_wo_hi"]
+    # without the universe file only the picks' own columns are filled
+    D2 = fake_data(T)
+    D2._ufwd, D2.base = None, D.base
+    alone = an.top1_comparison(D2, ex, t, 126)
+    assert np.isfinite(alone["top1_mean"]) and np.isnan(alone["rand_top1_mean"])
+
+
+def test_below200_within_looks_only_at_the_next_sessions():
+    D = fake_data(10)
+    above = np.ones(10, dtype=bool)
+    above[[3, 8]] = False
+    D.base = D.base.assign(above200=above)
+    # session t is flagged when one of sessions t+1 .. t+2 closes below the average; session t itself does not count
+    assert D.below200_within(2).tolist() == [False, True, True, False, False, False, True, True, False, False]

@@ -856,7 +856,10 @@ def tier1_flags(df: pd.DataFrame, key: str) -> dict[str, tuple[np.ndarray, np.nd
         elif key == "S02":
             out["T1 EV/EBITDA <= 5-yr median (or C), not above P90"] = (((f["ev_pct"] <= 0.5) | c) & (f["ev_pct"] <= 0.9), ev_known)
         elif key == "S03":
-            out["T1 EV/EBITDA not above P90"] = (f["ev_pct"] <= 0.9, ev_known)
+            # the prompt also admits a multiple above P90 when FY1 EBITDA growth exceeds 25 %; FY1 EBITDA
+            # consensus is not in the data, so that exception is not applied (the funnel is not an upper bound here)
+            out["T1 EV/EBITDA not above P90 (the exception for FY1 EBITDA growth above 25 % is not modelled)"] = (
+                f["ev_pct"] <= 0.9, ev_known)
             out["T1 FY1 EPS growth > 10 %"] = ((f["fy1"] / f["eps_best"] - 1.0 > 0.10) & (f["eps_best"] > 0),
                                                np.isfinite(f["fy1"]) & np.isfinite(f["eps_best"]))
         elif key == "S04":
@@ -878,7 +881,11 @@ def tier2_flags(df: pd.DataFrame, key: str) -> dict[str, tuple[np.ndarray, np.nd
     out = {}
     with np.errstate(invalid="ignore"):
         out["T2 D/E < 1 and current ratio > 1.2"] = (f["de_cr"] > 0, np.isfinite(f["de_cr"]))
-        out["T2 last quarter EPS beat"] = (f["last_beat"] > 0, np.isfinite(f["last_beat"]))
+        # S04 drops this item (the beat is already a hard gate) for free-cash-flow growth in the reported quarter,
+        # which is not modelled; the row is kept and labelled so
+        out["T2 last quarter EPS beat" if key != "S04" else
+            "T2 last quarter EPS beat (not an S04 item: the prompt replaces it with free-cash-flow growth; not modelled)"] = (
+            f["last_beat"] > 0, np.isfinite(f["last_beat"]))
         out["T2 margins above 3-yr average"] = (f["margin_up"] > 0, np.isfinite(f["margin_up"]))
         if key != "S04":
             out["T2 next earnings within 5 weeks"] = (f["days_to_earn"] <= 35, np.isfinite(f["days_to_earn"]))
@@ -1426,8 +1433,8 @@ def variants(D: Data) -> pd.DataFrame:
                               ("S03", "S03", "8-week base = swing-high base (default)"),
                               ("S03", "S03_window", "8-week base = close above the high of the prior 40 sessions"),
                               ("S03", "S03_none", "52-week-high breakouts only"),
-                              ("S04", "S04", "revision test on the first published snapshot (default, point in time)"),
-                              ("S04", "S04_h", "revision test known on the reaction day (hindsight: upper bound)")):
+                              ("S04", "S04", "revision test on the latest snapshot visible on the signal day (default, point in time)"),
+                              ("S04", "S04_h", "revision visible nine sessions after the reaction day and treated as known on it (hindsight: upper bound)")):
         if not (D.dir / f"events_{table}.parquet").exists():
             continue
         for arm in arms(key):

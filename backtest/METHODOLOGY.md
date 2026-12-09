@@ -21,7 +21,7 @@ horizon. The back-test codes the part of this that is a rule:
 | Fundamental hard gates: free cash flow, Altman Z, leverage and coverage, EPS growth, PEG, EV/EBITDA against own history | partly | rebuilt from statements and consensus snapshots, as an overlay, section 7 |
 | Scored fundamentals and the ranking weights | partly | the components that exist in the data, section 7 |
 | Analyst price-target upside, average broker recommendation, industry rank | no | no historical data |
-| Existential-news exclusion, low-quality-beat exclusion, company guidance, 13F and insider items | no | no historical data; the two scorecard items score 0 for every stock |
+| Existential-news exclusion, low-quality-beat exclusion, company guidance, 13F and insider items, per-analyst estimate revisions | no | no historical data; the three scorecard items concerned score 0 for every stock |
 | The model's own judgement: the DCF, the choice of the first-ranked name, the "Soft Pass" fallback | no | not a rule |
 | London listings | no | no data |
 
@@ -41,12 +41,14 @@ model does with the prompt on a given day.
 | Earnings calendar with time of day | same | from 2020-01 |
 | Income statement, balance sheet, cash flow | same | annual from fiscal 2012, quarterly from mid-2016, keyed by fiscal period end |
 | VIX | CBOE | daily |
-| S&P 500 index level | FRED | used only to patch sessions on which the SPY bar is missing |
+| S&P 500 index level | FRED | used only to patch the SPY close on sessions where its bar is missing or is a vendor intraday snapshot |
 | 3-month Treasury yield | DoltHub `post-no-preference/rates` | for the Sharpe-ratio item |
-| Listing files (security type) | Nasdaq Trader symbol directory | current |
+| Security type | DoltHub `post-no-preference/stocks`, symbol table (an archive of the Nasdaq Trader symbol directory with the date each symbol was last seen) | all symbols in the archive; a ticker missing from it is typed from its symbol pattern |
 
 `scripts/01_download.sh` to `scripts/04_download_crosscheck.py` fetch everything; `scripts/run_all.sh` runs the
-whole chain. Nothing is committed from the downloads.
+whole chain. The current Nasdaq Trader listing files and the Fama-French factor file that `01_download.sh` also
+fetches are not read by any step.
+Nothing is committed from the downloads.
 
 ### 2.1 Price panel (`screenbt/data/master.py`)
 
@@ -54,7 +56,8 @@ The primary source is unadjusted and keyed by ticker, the cross-check source is 
 today's company. The two are reconciled security by security:
 
 * a ticker that was used by two companies is cut into two securities (22,029 primary tickers give 20,925
-  securities; 10,349 pass a minimum-liquidity floor, of which 7,073 are common shares or ADRs);
+  securities; 10,349 pass a minimum-liquidity floor, of which 7,073 are treated as equity: 6,674 common shares
+  or ADRs and 399 securities of unknown type whose ticker now belongs to another company);
 * a split is accepted when the unadjusted price confirms it; the vendor's split table is incomplete before
   2014-03 and contains wrongly dated rows, so splits are also detected from the price itself and checked
   against the second source (3,298 splits on listed names, 1,753 on delisted names, 178 vendor records
@@ -101,8 +104,8 @@ a market capitalisation above $1 billion. The "strict" universe requires a known
 one (a sensitivity) also admits names whose share count is unknown. Between about 1,400 and 2,200 names
 qualify per session in the main window (median about 1,950).
 
-The main window runs from 2018-03-01 to 2026-05-05, the last day on which a six-month trade can still
-finish inside the data. S04 starts on 2020-02-01 because the earnings calendar does. Before 2018-02-26 the
+The main window runs from 2018-03-01 to 2026-05-05, which leaves 148 sessions of data after the last signal:
+room for the longest entry wait (up to 21 sessions) and a full six-month (126-session) trade. S04 starts on 2020-02-01 because the earnings calendar does. Before 2018-02-26 the
 price source holds only names that were still alive around 2020, so the earlier years (2014 to 2018) are
 shown as a survivor-only sensitivity and are not part of any headline number. A residual survivorship
 effect remains in the first year and a half of the main window (names that delisted soon after the vendor
@@ -120,8 +123,10 @@ close of the VIX and the 200-day average of the index:
 
 Two points of the table are not settled by its text:
 
-* "index above its 200-day average with the VIX above 25" fits no row. These sessions are put in R3; the
-  sensitivity tables show every result without them.
+* "index above its 200-day average with the VIX above 25" fits no row unless the 200-day average is flat (89 of
+  the 126 such sessions in the main window; the other 37 are R3 under the flat-slope clause). All 126 are put in
+  R3; for S02 and S04, the screens whose own regime includes R3, the sensitivity tables show the result without
+  the 89 and without all 126.
 * the R3 row can also be read as "a flat 200-day average means R3 wherever the index is". That reading is
   available as a sensitivity (`regime: a flat 200-day slope overrides R1 / R2`).
 
@@ -135,24 +140,28 @@ prompts assign to it, and its results on all sessions are always shown next to t
 Each module is in `screenbt/scenarios/`; the header of each file lists its rules. A signal is a stock-day
 that passes the hard gates and no exclusion, evaluated on the close.
 
-The prompts leave several terms undefined. The readings used, all of which go beyond the text:
+The readings used for terms that the prompts leave undefined or incomplete, and the definitions the prompts
+give that the code follows as written:
 
 | Screen | Term | Reading used | Alternatives reported |
 | :-- | :-- | :-- | :-- |
-| S00 | price stabilisation | no new 20-session closing low on any of the last 5 sessions | |
+| S00 | price stabilisation | as defined in the prompt: no new 20-session closing low on any of the last 5 sessions | |
+| S00 | falling-knife floor (wait for the reading to base above 15) | only an RSI below 15 on the signal day is excluded; no waiting period | |
 | S00 | wait for stabilisation before entry | first session within 20 sessions of the signal on which the test holds; no entry otherwise | |
 | S00 | bullish divergence | inside the last 20 sessions the lowest close comes after the lowest RSI, at a lower close and a higher RSI | |
-| S00 | capitulation volume | the heaviest down day of the last 20 sessions traded at least twice its 90-day average, lies at least 5 sessions back, and down-day volume has shrunk since | |
+| S00 | capitulation volume | as defined in the prompt: the heaviest down day of the last 20 sessions traded at least twice its 90-day average, lies at least 5 sessions back, and down-day volume has shrunk since | |
 | S01 | confirmed higher low | a low that is below the two lows on each side, later than the 30-session low, above it, and not yet undercut | |
 | S01 | pullback entry | day-limit order at the higher of the 20-day average and the higher low, on the session after each passing day | |
 | S02 | "the pullback" | the sessions since the 52-week high | the current run of closes below the 50-day average; the sessions since the highest high of the last 50 |
 | S02 | support | the 100-day average (the "prior breakout level" alternative is not coded) | |
-| S02 | turn signal | RSI above its value three sessions earlier, or a close in the top third of the day's range on above-average volume | |
+| S02 | turn signal | as defined in the prompt: RSI above its value three sessions earlier, or a close in the top third of the day's range on above-average volume; "above-average volume" read as above the 90-day average | |
+| S02 | relative strength | (close / close 126 sessions earlier) divided by the same ratio for the index, above 1 | |
 | S03 | base | starts at a high above the highs of the 40 sessions before it and ends with the first close above the highest high since; at least 40 sessions long, at most 35 % deep | close above the high of the prior 40 sessions; 52-week-high breakouts only |
 | S03 | which breakout counts when several fall inside the 10-session window | the earliest | |
-| S03 | late-stage base | fourth or later breakout since the stock last closed below its 200-day average; computed as a label, not applied as an exclusion | |
-| S04 | guidance raised | the prompt's own fallback for every stock: the FY1 consensus is at least 3 % higher in the first weekly snapshot published after the reaction day than in the last one before the report | the same test assumed known on the reaction day (an upper bound that borrows up to a week of hindsight) |
-| S04 | reaction day | the report day for a report before the open, the next session for a report after the close | |
+| S03 | pivot of a new 52-week-high breakout | the prior 52-week intraday high | |
+| S03 | late-stage base | fourth or later base breakout since the stock's low last fell more than 35 % below its running peak, each counted base having begun after the previous counted breakout (a proxy); computed as a label, not applied as an exclusion | |
+| S04 | guidance raised | the prompt's own fallback for every stock: on the signal day, the latest FY1 consensus snapshot dated on or after the reaction day and already visible is at least 3 % above the last snapshot before the announcement (a stock that fails on the first post-report snapshot can pass on a later one within the 10-session window) | the same test using the latest snapshot visible by the ninth session after the reaction day, treated as known from the reaction day (an upper bound that borrows up to nine sessions of hindsight) |
+| S04 | reaction day | the report day for a report before the open, the next session for a report after the close; for a report without a time of day (about a fifth of the calendar) the busier of the two sessions by volume, usable only from the close of the second; an announcement dated on a non-trading day reacts on the next session | |
 | S04 | consolidation before entry | not before the second session after the reaction day | |
 
 Items that cannot be computed are left out of the gates (news, low-quality beat) or score 0 for every
@@ -165,16 +174,18 @@ scorecard total is therefore 5 for S00, S01 and S04.
 
 * the signal is read on the close of day t and the stock is bought at the open of day t+1;
 * target and stop are fixed at entry: +12 % and −8 %, or +15 % and −10 % for S03;
-* on each later session, in this order: an open at or below the stop sells at the open; an open at or
-  above the target sells at the open; a low at or below the stop sells at the stop, also when the high of
-  the same bar reaches the target; a high at or above the target sells at the target; the 126th session
-  sells at the close;
+* on every session from the entry session on, in this order: from the second session, an open at or below
+  the stop sells at the open and an open at or above the target sells at the open; then, on the entry session
+  too, a low at or below the stop sells at the stop, also when the high of the same bar reaches the target,
+  and a high at or above the target sells at the target; a trade still open at the close of its 126th session
+  (the entry session counts as the first) is sold at that close;
 * a stock that stops trading while held is sold at its last close;
 * 10 basis points are deducted from every round trip.
 
-One position per stock: a new signal in a stock is ignored while its previous trade is open. The
-sensitivity tables also show every signal counted, a five-session pause after a stop, and one trade per
-stock per regime episode.
+One position per stock: a new signal in a stock is ignored while its previous trade is open; the as-written
+arms of S03 and S04 also take at most one trade per breakout or per earnings event. The sensitivity tables
+also show every signal counted, a five-session pause after a stop, and, for S00, S01 and S03, one trade per
+stock per regime episode (a new episode starts after more than five sessions outside the regime).
 
 Each screen is shown in several arms:
 
@@ -186,6 +197,17 @@ Each screen is shown in several arms:
   100-day average (S02), below the pivot on above-average volume (S03), below the report-day low or the
   pre-report close (S04), sold at the next open.
 * **Both together.**
+* **Closing-basis stop** (`paired_arms.csv`): the stop is triggered only by a close at or below it and sold at
+  the next open; the target is still taken intraday or on an opening gap. The prompts do not say whether the
+  stop is intraday or on the close.
+* S03 also has **Bnv** (buy-zone entry, exit on any close below the pivot) and **A12** (next open with the
+  +12 % / −8 % bracket, which the prompt allows when the pivot is within 8 % of the entry).
+
+`paired_arms.csv` sets each of the prompts' own rules against arm A on the same signals: an exit rule as the
+mean difference of the two returns of each trade, an entry filter (S02's turn-signal day, S03's buy zone) as
+the edge of the trades it keeps minus the edge of those it rejects. S04's entry wait does not drop a signal, it
+buys later, so it is compared as a strategy: the mean of all trades with the wait minus the mean of all trades
+without it.
 
 **Other exit rules** (`screenbt/exits.py`). Twelve exit rules are compared for each screen in its own regime:
 five fixed brackets from +12 % / −8 % to +30 % / −20 %, two brackets scaled to the stock's own 14-day average
@@ -196,7 +218,8 @@ the same rule: five stocks drawn at random from the universe at the same open, a
 of the universe that the pick's 60-session volatility falls in that day. A first version applied every exit to
 the fixed trade set of arm A; under a long exit that holds several positions in one stock at once (a stock
 stopped out is often bought again days later) and roughly doubled the apparent gain of long exits for the
-oversold screen. It is kept as `exit_study_fixed.csv` and not used in the report.
+oversold screen. It is kept as `exit_study_fixed.csv`; the report quotes it only to show the size of this
+distortion, never as a result.
 
 ## 7. Fundamental overlay
 
@@ -215,7 +238,16 @@ once counting an unknown value as a pass and once as a fail:
 
 These are approximations of what a data terminal would show. The gates on analyst-target upside and broker
 recommendation cannot be rebuilt and would remove further names, so the funnel widths in the report are
-upper bounds.
+upper bounds, with one exception: S03's cap at the 90th percentile of the stock's own EV/EBITDA range admits a
+higher multiple when FY1 EBITDA growth exceeds 25 %, and with no EBITDA consensus in the data that exception is
+not applied.
+
+Two further gaps concern S04. Its EV/EBITDA cap (75th percentile) is meant to use the post-report trailing
+EBITDA; with the fixed statement lags of section 2.2, the reported quarter's statement is not yet usable on the
+signal day for 77 % of S04's technical passers (median: 41 days after the quarter end), so their multiple uses
+the previous quarter's EBITDA (`prompt_facts.csv`). And its tier-2 list replaces the recent-beat item with
+free-cash-flow growth in the reported quarter, which is not modelled; appendix C of the report shows the beat
+item for S04 with that label.
 
 **Ranking.** Each prompt ranks its passers with a weighted composite and writes its report on the first name.
 The composite is rebuilt from the components that exist in the data: the technical scorecard, five quality
@@ -245,12 +277,15 @@ below zero, one-sided.
 **How far the ranges can be trusted.** A double bootstrap (`screenbt/calibration.py`, `calibration.csv`)
 measures how often this test calls a true zero significant. The signal months of a trade set are centred
 so that their true mean is zero, 4,000 null histories are drawn from them with the same block scheme, and
-the report's test is applied to each. For the selection edge of the five screens in their own regime, the
-95 % range excludes zero in 7 % to 13 % of the null histories instead of 5 %. For the mean per trade of
-the two panic screens (S00, S01), whose trades sit in 6 to 10 effective months, it does so in 19 % to 31 %.
-The ranges are therefore somewhat too narrow, most of all for the panic screens; a p between 0.02 and
-0.05 is not treated as evidence, and a range that only just excludes zero is described as likely rather
-than certain.
+the report's test, with 2,000 bootstrap draws instead of 4,000, is applied to each. The report's conclusions
+are one-sided ("the range lies above zero", nominally 2.5 % under a true zero). For the selection edge in the
+screen's own regime the range lay wholly above zero in 2.3 % and 2.6 % of the null histories for S03 and S04,
+4.3 % for S02, and 8.9 % and 10.6 % for the two panic screens (S01, S00). For the mean per trade of the panic
+screens, whose trades sit in 6 to 10 effective months, it did so in 16 % (S01) and 30 % (S00).
+`p_for_5pct` is the p below which a true zero is called significant in 5 % of the null histories: about 0.01
+for the selection edge of S00 and S01, 0.03 to 0.06 for S02 to S04. The report therefore requires a p below
+about 0.01 for a selection result of the panic screens, confirms nothing from their average-trade ranges
+alone, and treats a range that only just clears zero as unproven.
 
 **Differences between regimes.** `regime_differences.csv` compares the universe's result in two regimes
 with one bootstrap: the same draw of months is applied to both, so that a month that holds sessions of
@@ -264,9 +299,19 @@ S00 is the control and is not part of the family. Everything else in the report 
 hit-rate comparisons, every split by rule, year or regime) is exploratory, and with roughly fifteen looks
 per screen some nominally small p-values are expected by chance.
 
-**Smallest detectable edge.** For each test the report gives the true edge that the test would detect with
-80 % probability at the one-sided 5 % level (2.49 bootstrap standard errors). An edge below that size
-cannot be confirmed or ruled out by this sample.
+**Smallest detectable edge.** For each test the report gives the true edge whose 95 % range would lie wholly
+above zero with 80 % probability (2.80 bootstrap standard errors). An edge below that size cannot be confirmed
+or ruled out by this sample.
+
+**Small groups.** A difference between two groups of trades (passers against failers of a rule, one bucket
+against another) gets a range and a p only when each group has at least 30 trades spread over at least 5
+signal months; otherwise the difference is shown without them. The report's tables also leave out the range and p of
+any result that rests on fewer than 5 effective months.
+
+**Best 1 %.** A few very large winners lift any set of stocks. The forward-return table therefore sets the
+best 1 % of the picks, and the other 99 %, against the same statistic for random universe stocks bought on the
+same days (200 random sets, drawn from `universe_fwd.npz`, which `screenbt/run.py` writes with every universe
+stock's forward return for each session).
 
 **Weightings.** The headline counts every trade equally, so a week in which hundreds of stocks qualify
 weighs hundreds of times more than a week with one signal. The report also gives equal weight per signal
@@ -278,9 +323,11 @@ nominal 8 ÷ 20.
 
 ## 9. Verification
 
-* 63 unit tests (`tests/`) cover the indicators, the simulator conventions, look-ahead (a signal on day t
-  does not change when later data changes), the scenario modules on constructed cases, the statistics, the
-  trade-counting rules, the exit-rule study and the counting of regime runs.
+* 67 unit tests (`tests/`) cover the indicators, the simulator conventions, look-ahead for S00 to S03 (a
+  signal on day t does not change when later data changes), the S00 to S03 modules on constructed cases, the
+  statistics (including the small-group rule), the trade-counting rules, the exit-rule study, the best-1 %
+  comparison and the counting of regime runs. The S04 module and the timing of its earnings events have no
+  unit test.
 * Each scenario module, the simulator, the regime table, the baseline and the statistics were re-derived
   from the prompt text and the raw data by independent reviewers who did not see the engine's code path
   for that piece. Their findings were fixed before the final run. No finding changed the direction of a
@@ -297,8 +344,9 @@ nominal 8 ÷ 20.
 
 * The picks of the language model are not reproduced: it buys one stock, the test buys every passer.
   The "top N" tables rank the passers with the parts of the prompts' ranking that exist in the data.
-* Analyst targets, broker recommendations, news, guidance and ownership filings are missing, and with them
-  two hard gates, two exclusions and two scorecard items.
+* Analyst targets, broker recommendations, per-analyst estimate revisions, news, guidance and ownership
+  filings are missing, and with them two hard gates, two exclusions and three scorecard items (13F
+  accumulation in S00, insider or 13F buying in S01, three or more analysts raising estimates in S04).
 * Statements have no filing dates; the fixed lags are conservative on average but not exact.
 * The financial-company flag and the fundamental proxies are approximations.
 * US listings only. Eight years and two months of signals for S00 to S03 and six years for S04; panic

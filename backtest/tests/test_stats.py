@@ -30,3 +30,18 @@ def test_boot_diff_sign():
     b = rng.normal(0, 0.02, len(month))
     d = st.boot_diff(a, month, b, month, 60)
     assert d["lo"] > 0 and d["p_le0"] == 0.0
+
+
+def test_boot_diff_gives_no_range_for_small_groups():
+    assert (st.MIN_DIFF_TRADES, st.MIN_DIFF_MONTHS) == (30, 5)      # the rule METHODOLOGY.md states
+    month = np.repeat(np.arange(60), 20)
+    rng = np.random.default_rng(2)
+    a = 0.02 + rng.normal(0, 0.02, len(month))
+    b = a[:29] - 0.01                                                # 29 trades: the difference only
+    d = st.boot_diff(a, month, b, month[:29], 60)
+    assert np.isclose(d["diff"], a.mean() - b.mean())
+    assert np.isnan(d["lo"]) and np.isnan(d["hi"]) and np.isnan(d["p_le0"])
+    d = st.boot_diff(a, month, a[:40], np.repeat(np.arange(4), 10), 60)     # 40 trades in 4 months
+    assert np.isfinite(d["diff"]) and np.isnan(d["lo"])
+    d = st.boot_diff(a, month, a[:40], np.repeat(np.arange(5), 8), 60)      # 40 trades in 5 months
+    assert np.isfinite(d["lo"]) and np.isfinite(d["hi"]) and np.isfinite(d["p_le0"])

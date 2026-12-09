@@ -188,7 +188,7 @@ scorecard total is therefore 5 for S00, S01 and S04.
 
 The stop is therefore not a floor under the loss: a stock that opens below its stop from the second session
 on is sold at that open. `trade_detail.csv` gives, for the pre-specified test of each screen, the share of
-stop-outs that happened this way and their mean return, the 1st percentile and the worst trade, and the mean,
+stop-outs that happened this way and their mean return, the 1st percentile and the worst trade (with its year), and the mean,
 median and upper quartile of the holding period.
 
 One position per stock: a new signal in a stock is ignored while its previous trade is open; the as-written

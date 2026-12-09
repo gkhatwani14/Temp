@@ -1120,11 +1120,13 @@ def trade_detail(D: Data, keys) -> pd.DataFrame:
         stop = ok & (tr[arm.reason].to_numpy() == STOP)
         gap = stop & tr[f"gapx_{arm.tag}"].fillna(False).to_numpy(dtype=bool)
         hold = tr[arm.hold].to_numpy(dtype=np.float64)[ok]
+        worst_at = int(np.where(ok, r, np.inf).argmin())
         rows.append({"scenario": key, "n_trades": int(ok.sum()), "n_stops": int(stop.sum()),
                      "stop_mean": float(r[stop].mean()) if stop.any() else np.nan,
                      "gap_share_of_stops": float(gap.sum() / stop.sum()) if stop.any() else np.nan,
                      "gap_stop_mean": float(r[gap].mean()) if gap.any() else np.nan,
                      "p01": float(np.percentile(r[ok], 1)), "worst": float(r[ok].min()),
+                     "worst_year": int(pd.Timestamp(tr["date"].iloc[worst_at]).year),
                      "share_below_m20": float((r[ok] < -0.20).mean()),
                      "hold_mean": float(hold.mean()), "hold_median": float(np.median(hold)),
                      "hold_p75": float(np.percentile(hold, 75)), "share_hold_le5": float((hold <= 5).mean())})

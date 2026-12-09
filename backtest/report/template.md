@@ -8,13 +8,14 @@
 You asked whether the four newer prompts would work in their own market scenarios the way the oversold prompt does.
 
 **Judged the way you judge the oversold prompt (do the picks go up?), three of the four made money on average in their
-own regime and the fourth broke even, but only S02's average trade has a range above zero, and its lower end is close
-enough to zero that this is suggestive rather than proof.
+own regime and the fourth broke even, but in the form tested (the table below) only S02's average trade has a range
+above zero, and its lower end is close enough to zero that this is suggestive rather than proof.
 Judged more strictly (are the picks better than any other liquid stock bought on the same day?), none of the five
 screens, the oversold prompt included, shows an advantage the data can confirm.** The estimated advantage is positive
 for all five, between {{ spct(min(PT(k).excess for k in KEYS), 1) }} and {{ spct(max(PT(k).excess for k in KEYS), 1) }} per trade, which is too small to tell apart from zero with eight years of
 data. And traded with their brackets, none of the five did better than simply holding the S&P 500 over the same days
-(only S04 with its fundamental gates kept was ahead, on {{ num(T1('S04', 'unknown = fail').n_trades) }} to {{ num(T1('S04', 'unknown = pass').n_trades) }} trades, an exploratory result; section 9.7).
+(only S04 with its fundamental gates kept was ahead, and its average trade also had a range above zero, on {{ num(T1('S04', 'unknown = fail').n_trades) }} to
+{{ num(T1('S04', 'unknown = pass').n_trades) }} trades, an exploratory result; section 9.7).{{ check(all(T1('S04', u).mean_lo > 0 and T1('S04', u).vs_mkt > 0 for u in ('unknown = pass', 'unknown = fail')), 'gated S04: mean range above zero and ahead of the index under both readings') }}
 S01's {{ spct(H('S01')['mean']) }} per trade, the largest figure in the table, rests on a few panic bursts: counted once per signal month it is
 {{ spct(H('S01').mo_mean) }}.
 {{ check(all(PT(k).excess > 0 for k in KEYS), 'all five selection edges positive') }}{{ check(0 < H('S02').mean_lo < 0.005 and H('S02').day_mean_lo < 0 < H('S02').day_mean, 'S02 mean: range only just above zero per trade, reaches zero per session') }}{{ check(all(PT(k).ex_lo < 0 for k in KEYS), 'all five edge ranges include zero') }}{{ check(all(H(k).vs_mkt < 0 for k in KEYS), 'no screen ahead of the index per bracket trade') }}{{ check(H('S01')['mean'] == max(H(k)['mean'] for k in KEYS) and H('S01').mo_mean < H('S01')['mean'] / 2, 'S01 largest mean, much lower per signal month') }}
@@ -45,8 +46,9 @@ unproven. The table's "picks minus any stock" column is the one test per prompt 
 columns, its verdicts and everything else in the report are "exploratory": a lead to test forward rather than a
 result, because among dozens of comparisons some look convincing by chance. Averages are per trade unless they say
 otherwise: the same amount in every trade, so sessions on which many stocks passed carry more money. "Per session"
-figures put the same amount into each session instead, split over the stocks bought that day. "Points" are
-percentage points. The "technical module" is the
+figures (each signal day counted once) put the same amount into each session instead, split over the stocks bought
+that day, and "per signal month" figures the same amount into each month with a signal, split over that month's
+trades. "Points" are percentage points. The "technical module" is the
 price-and-volume screen inside each prompt; "off-regime" means that the prompt's own regime table does not assign it
 to that market state.
 
@@ -62,8 +64,8 @@ to that market state.
 for S03 −10%). Compare each row with the "any liquid stock" column beside it, not with the other rows: most rows
 differ in bracket or regime. That holds even for S00 and S01, which share the panic regime and the bracket. S01's
 higher figures come from the days it traded, not from better picks: S00 placed {{ num(EP('S00', '2020').n_trades) }} of its trades in the
-February to June 2020 crash, S01 only {{ num(EP('S01', '2020').n_trades) }}. Counted once per signal day the two are level ({{ pct(H('S00').day_target, 0) }} and
-{{ pct(H('S01').day_target, 0) }} of trades reached the target; {{ spct(H('S00').day_mean) }} and {{ spct(H('S01').day_mean) }} per trade), and outside that episode the oversold picks reached
+February to June 2020 crash, S01 only {{ num(EP('S01', '2020').n_trades) }}. Counted once per session the two are level ({{ pct(H('S00').day_target, 0) }} and
+{{ pct(H('S01').day_target, 0) }} of trades reached the target; {{ spct(H('S00').day_mean) }} and {{ spct(H('S01').day_mean) }} per session), and outside that episode the oversold picks reached
 the target more often ({{ pct((H('S00').target * H('S00').n_trades - EP('S00', '2020').target * EP('S00', '2020').n_trades) / (H('S00').n_trades - EP('S00', '2020').n_trades), 0) }} against {{ pct((H('S01').target * H('S01').n_trades - EP('S01', '2020').target * EP('S01', '2020').n_trades) / (H('S01').n_trades - EP('S01', '2020').n_trades), 0) }}). The S&P 500 column compares each trade with the index
 (SPY, dividends included) from the same open to the same close. In these years the S&P 500, which weights large
 companies more, beat the average liquid stock, so beating "any liquid stock" is not the same as beating an index fund.
@@ -85,8 +87,10 @@ the oversold prompt, and not more.
   without the gap-floor exit.
 * **For all four:** buy every passer, or a random choice among them, not the stock the prompt ranks first. One
   technical passer chosen at random each session made about {{ spct((TN('S02', 'random', 1)['mean'] + TN('S04', 'random', 1)['mean']) / 2, 1) }} per trade in S02 and S04 (section 6.3), less than
-  the per-trade averages in the table, which count busy sessions more. Per session, no technical module's average
-  trade has a range above zero, S02's included ({{ esti(H('S02').day_mean, H('S02').day_mean_lo, H('S02').day_mean_hi) }}).
+  the per-trade averages in the table, which count busy sessions more; with S04's fundamental gates kept, as
+  recommended, one full passer chosen at random made {{ spct(TN('S04', 'random', 1, 'technical + modelled Tier 1 (unknown = pass)')['mean'], 1) }} per trade, but on only about {{ num(round(TN('S04', 'random', 1, 'technical + modelled Tier 1 (unknown = pass)').n_trades)) }} trades
+  (section 9.7). Per session, none of the four new prompts' technical modules has an average trade with a range
+  above zero, S02's included ({{ esti(H('S02').day_mean, H('S02').day_mean_lo, H('S02').day_mean_hi) }}).
 {{ check(all(H(k).day_mean_lo < 0 for k in NEW) and H('S02').day_mean > 0, 'per session: no technical module has a mean range above zero') }}{{ check(all(abs(TN(k, 'random', 1)['mean'] - 0.0105) < 0.002 and TN(k, 'random', 1)['mean'] < H(k)['mean'] for k in ('S02', 'S04')), 'one random passer: about +1% per trade in S02 and S04, below the table') }}
 
 ![Share of trades that reached the target before the stop, picks against all stocks bought the same day](results/figures/fig1_hit_rates.png)
@@ -1267,7 +1271,7 @@ group they are ordered by how much they are likely to matter.
 
 ### 9.2 S01 Early-Stage Recovery
 
-1. **Prefer panic sessions; treat the quiet downtrend as unproven.** **[exploratory]** Per trade the picks made
+1. **Prefer panic sessions; leaving out the quiet downtrend is a precaution.** **[exploratory]** Per trade the picks made
    {{ spct(H('S01')['mean']) }} in R1 and {{ spct(H('S01', 'A', 'SECONDARY')['mean']) }} in R2, ahead of any stock in both ({{ pp(H('S01').excess) }} and {{ pp(H('S01', 'A', 'SECONDARY').excess) }} points), neither difference
    confirmed. Per session they made {{ spct(H('S01').day_mean) }} in R1 (range {{ rng(H('S01').day_mean_lo, H('S01').day_mean_hi) }}) and {{ spct(H('S01', 'A', 'SECONDARY').day_mean) }} in R2 (range
    {{ rng(H('S01', 'A', 'SECONDARY').day_mean_lo, H('S01', 'A', 'SECONDARY').day_mean_hi) }});
@@ -1445,7 +1449,8 @@ averages of section 1: about {{ spct(TN('S02', 'random', 1)['mean'], 1) }} in S0
 fundamental gates kept as recommended, a random full passer made {{ spct(TN('S04', 'random', 1, 'technical + modelled Tier 1 (unknown = pass)')['mean'], 1) }} per trade, but on only about
 {{ num(round(TN('S04', 'random', 1, 'technical + modelled Tier 1 (unknown = pass)').n_trades)) }} trades: {{ pct(1 - FU('S04', 'unknown = pass').share_zero, 0) }} of season sessions had a full passer, and on most of them it was a stock
 already held, so a new trade came on only {{ pct(TN('S04', 'random', 1, 'technical + modelled Tier 1 (unknown = pass)').n_days / FU('S04', 'unknown = pass').sessions, 0) }} of season sessions ({{ spct(TN('S04', 'random', 1)['mean'], 1) }} among the technical
-passers without the gates). Expect about that from one pick a session, but not as a confirmed gain: per session
+passers without the gates). Expect about these figures from one pick a session (for S04, the gated one), but not as
+a confirmed gain: per session
 S02 made {{ est(H('S02').day_mean, H('S02').day_mean_lo, H('S02').day_mean_hi) }}, clearly positive only in the nervous uptrend
 ({{ esti(H('S02', 'A', 'R3').day_mean, H('S02', 'A', 'R3').day_mean_lo, H('S02', 'A', 'R3').day_mean_hi) }}; calm uptrend {{ esti(H('S02', 'A', 'R4').day_mean, H('S02', 'A', 'R4').day_mean_lo, H('S02', 'A', 'R4').day_mean_hi) }}, about what any stock
 made there).{{ check(TN('S04', 'random', 1, 'technical + modelled Tier 1 (unknown = pass)').n_days < TN('S04', 'random', 1, 'technical + modelled Tier 1 (unknown = pass)').pool_days / 2 and abs(TN('S04', 'random', 1, 'technical + modelled Tier 1 (unknown = pass)').pool_days - (1 - FU('S04', 'unknown = pass').share_zero) * FU('S04', 'unknown = pass').sessions) < 1 and abs(H('S02', 'A', 'R4').day_mean - H('S02', 'A', 'R4').day_base) < 0.003, 'gated S04: new trade on under half the sessions with a passer; S02 R4 per session near any stock') }}

@@ -8,13 +8,14 @@
 You asked whether the four newer prompts would work in their own market scenarios the way the oversold prompt does.
 
 **Judged the way you judge the oversold prompt (do the picks go up?), three of the four made money on average in their
-own regime and the fourth broke even, but only S02's average trade has a range above zero, and its lower end is close
-enough to zero that this is suggestive rather than proof.
+own regime and the fourth broke even, but in the form tested (the table below) only S02's average trade has a range
+above zero, and its lower end is close enough to zero that this is suggestive rather than proof.
 Judged more strictly (are the picks better than any other liquid stock bought on the same day?), none of the five
 screens, the oversold prompt included, shows an advantage the data can confirm.** The estimated advantage is positive
 for all five, between +0.1% and +0.3% per trade, which is too small to tell apart from zero with eight years of
 data. And traded with their brackets, none of the five did better than simply holding the S&P 500 over the same days
-(only S04 with its fundamental gates kept was ahead, on 96 to 124 trades, an exploratory result; section 9.7).
+(only S04 with its fundamental gates kept was ahead, and its average trade also had a range above zero, on 96 to
+124 trades, an exploratory result; section 9.7).
 S01's +2.05% per trade, the largest figure in the table, rests on a few panic bursts: counted once per signal month it is
 +0.79%.
 
@@ -43,8 +44,9 @@ unproven. The table's "picks minus any stock" column is the one test per prompt 
 columns, its verdicts and everything else in the report are "exploratory": a lead to test forward rather than a
 result, because among dozens of comparisons some look convincing by chance. Averages are per trade unless they say
 otherwise: the same amount in every trade, so sessions on which many stocks passed carry more money. "Per session"
-figures put the same amount into each session instead, split over the stocks bought that day. "Points" are
-percentage points. The "technical module" is the
+figures (each signal day counted once) put the same amount into each session instead, split over the stocks bought
+that day, and "per signal month" figures the same amount into each month with a signal, split over that month's
+trades. "Points" are percentage points. The "technical module" is the
 price-and-volume screen inside each prompt; "off-regime" means that the prompt's own regime table does not assign it
 to that market state.
 
@@ -60,8 +62,8 @@ to that market state.
 for S03 −10%). Compare each row with the "any liquid stock" column beside it, not with the other rows: most rows
 differ in bracket or regime. That holds even for S00 and S01, which share the panic regime and the bracket. S01's
 higher figures come from the days it traded, not from better picks: S00 placed 7,388 of its trades in the
-February to June 2020 crash, S01 only 393. Counted once per signal day the two are level (48% and
-47% of trades reached the target; +1.66% and +1.47% per trade), and outside that episode the oversold picks reached
+February to June 2020 crash, S01 only 393. Counted once per session the two are level (48% and
+47% of trades reached the target; +1.66% and +1.47% per session), and outside that episode the oversold picks reached
 the target more often (56% against 49%). The S&P 500 column compares each trade with the index
 (SPY, dividends included) from the same open to the same close. In these years the S&P 500, which weights large
 companies more, beat the average liquid stock, so beating "any liquid stock" is not the same as beating an index fund.
@@ -82,8 +84,10 @@ the oversold prompt, and not more.
   without the gap-floor exit.
 * **For all four:** buy every passer, or a random choice among them, not the stock the prompt ranks first. One
   technical passer chosen at random each session made about +1.0% per trade in S02 and S04 (section 6.3), less than
-  the per-trade averages in the table, which count busy sessions more. Per session, no technical module's average
-  trade has a range above zero, S02's included (+0.95%, range −0.02% to +1.97%).
+  the per-trade averages in the table, which count busy sessions more; with S04's fundamental gates kept, as
+  recommended, one full passer chosen at random made +2.3% per trade, but on only about 97 trades
+  (section 9.7). Per session, none of the four new prompts' technical modules has an average trade with a range
+  above zero, S02's included (+0.95%, range −0.02% to +1.97%).
 
 ![Share of trades that reached the target before the stop, picks against all stocks bought the same day](results/figures/fig1_hit_rates.png)
 
@@ -1596,7 +1600,7 @@ group they are ordered by how much they are likely to matter.
 
 ### 9.2 S01 Early-Stage Recovery
 
-1. **Prefer panic sessions; treat the quiet downtrend as unproven.** **[exploratory]** Per trade the picks made
+1. **Prefer panic sessions; leaving out the quiet downtrend is a precaution.** **[exploratory]** Per trade the picks made
    +2.05% in R1 and +1.36% in R2, ahead of any stock in both (0.29 and 0.19 points), neither difference
    confirmed. Per session they made +1.47% in R1 (range −0.66% to +4.37%) and −0.10% in R2 (range
    −2.03% to +2.45%);
@@ -1774,7 +1778,8 @@ averages of section 1: about +1.0% in S02 (against +1.58%) and +1.8% in S01 on p
 fundamental gates kept as recommended, a random full passer made +2.3% per trade, but on only about
 97 trades: 31% of season sessions had a full passer, and on most of them it was a stock
 already held, so a new trade came on only 13% of season sessions (+1.1% among the technical
-passers without the gates). Expect about that from one pick a session, but not as a confirmed gain: per session
+passers without the gates). Expect about these figures from one pick a session (for S04, the gated one), but not as
+a confirmed gain: per session
 S02 made +0.95% (−0.02% to +1.97%), clearly positive only in the nervous uptrend
 (+1.95%, range +0.68% to +3.09%; calm uptrend +0.12%, range −0.84% to +0.89%, about what any stock
 made there).

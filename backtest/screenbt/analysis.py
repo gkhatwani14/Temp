@@ -1066,18 +1066,20 @@ def top_n(D: Data, keys, group="PRIMARY", ns=(1, 3, 5)) -> pd.DataFrame:
 
 
 # ---- forward returns (no bracket) ----------------------------------------------------------------------
-def forward_table(D: Data, keys, groups=("PRIMARY", "ALL")) -> pd.DataFrame:
+def forward_table(D: Data, keys, groups=("PRIMARY", "ALL"), ext_groups=("PRIMARY",)) -> pd.DataFrame:
     """Returns without target or stop: bought at the next open and held k sessions.
 
     basis "one position per stock": a stock is not bought again before its holding period has ended (what
     holding k sessions means). Basis "bracket trade set": the trades of arm A, where a stock re-enters as
     soon as its bracket trade has ended, so one strong rally is counted several times; shown for reference.
-    The best-1 % columns come from `top1_comparison`."""
+    The best-1 % columns come from `top1_comparison`. `ext_groups` are repeated on the earlier window
+    (2014-01..2018-02, survivors only) and labelled with the suffix "_EXT"."""
     rows = []
+    runs = [(g, g, "main") for g in groups] + [(g + "_EXT", g, "ext") for g in ext_groups]
     for key in keys:
         arm = default_arm(key)
-        for group in groups:
-            df, sig = signal_rows(D, key, arm, group)
+        for label, group, which in runs:
+            df, sig = signal_rows(D, key, arm, group, which)
             if not sig.any():
                 continue
             t_all = df["t"].to_numpy(dtype=np.int64)
@@ -1093,7 +1095,7 @@ def forward_table(D: Data, keys, groups=("PRIMARY", "ALL")) -> pd.DataFrame:
                         continue
                     bx = st.boot_mean(r - b, m, D.n_months)
                     bm = st.boot_mean(r - mk, m, D.n_months)
-                    row = {"scenario": key, "group": group, "basis": basis, "sessions_ahead": k, "n": int(np.isfinite(r).sum()),
+                    row = {"scenario": key, "group": label, "basis": basis, "sessions_ahead": k, "n": int(np.isfinite(r).sum()),
                            "mean": float(np.nanmean(r)), "median": float(np.nanmedian(r)), "share_up": float(np.nanmean(r[np.isfinite(r)] > 0)),
                            "universe": float(np.nanmean(b)), "excess_vs_universe": bx["mean"], "ex_lo": bx["lo"], "ex_hi": bx["hi"],
                            "ex_p": bx["p_le0"], "index": float(np.nanmean(mk)), "excess_vs_index": bm["mean"], "ix_lo": bm["lo"],
@@ -1102,6 +1104,30 @@ def forward_table(D: Data, keys, groups=("PRIMARY", "ALL")) -> pd.DataFrame:
                         bv = st.boot_mean(r - tr[f"base_fwd{k}_vq"].to_numpy(dtype=np.float64), m, D.n_months)
                         row.update({"excess_vs_same_vol": bv["mean"], "vq_lo": bv["lo"], "vq_hi": bv["hi"], "vq_p": bv["p_le0"]})
                     rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def trade_detail(D: Data, keys) -> pd.DataFrame:
+    """Stop-outs and holding periods of the planned test's trades (arm A, own regime). From the second session
+    on, a stock that opens beyond its stop is sold at that open (`screenbt.sim`), so the stop is not a floor
+    under the loss; `gap_share_of_stops` and `gap_stop_mean` show how often and at what cost that happened."""
+    rows = []
+    for key in keys:
+        arm = default_arm(key)
+        tr, _ = primary_trades(D, key, arm)
+        r = tr[arm.ret].to_numpy(dtype=np.float64)
+        ok = np.isfinite(r)
+        stop = ok & (tr[arm.reason].to_numpy() == STOP)
+        gap = stop & tr[f"gapx_{arm.tag}"].fillna(False).to_numpy(dtype=bool)
+        hold = tr[arm.hold].to_numpy(dtype=np.float64)[ok]
+        rows.append({"scenario": key, "n_trades": int(ok.sum()), "n_stops": int(stop.sum()),
+                     "stop_mean": float(r[stop].mean()) if stop.any() else np.nan,
+                     "gap_share_of_stops": float(gap.sum() / stop.sum()) if stop.any() else np.nan,
+                     "gap_stop_mean": float(r[gap].mean()) if gap.any() else np.nan,
+                     "p01": float(np.percentile(r[ok], 1)), "worst": float(r[ok].min()),
+                     "share_below_m20": float((r[ok] < -0.20).mean()),
+                     "hold_mean": float(hold.mean()), "hold_median": float(np.median(hold)),
+                     "hold_p75": float(np.percentile(hold, 75)), "share_hold_le5": float((hold <= 5).mean())})
     return pd.DataFrame(rows)
 
 
@@ -1640,6 +1666,7 @@ def main(run_dir: Path, out_dir: Path) -> None:
     save("funnel", funnel(D, keys))
     save("top_n", top_n(D, keys))
     save("forward_returns", forward_table(D, keys))
+    save("trade_detail", trade_detail(D, keys))
     save("paired_arms", paired_arms(D, keys))
     save("family_test", family_test(D, tuple(k for k in keys if k != "S00")))
     save("regime_fit", regime_fit(D, keys))

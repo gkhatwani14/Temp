@@ -219,13 +219,13 @@ def fig_mean_per_trade(h: pd.DataFrame, out: Path) -> Path:
     sure = [k for k, r in zip(NAMES, rows) if r["mean_lo"] > 0]
     short = {"S00": "oversold", "S01": "early-recovery", "S02": "pullback", "S03": "breakout", "S04": "earnings-drift"}
     if len(sure) == 0:
-        head = "No screen's average trade is reliably above zero"
+        head = "No screen's average trade has a 95 % range above zero"
     elif len(sure) == 1:
-        head = f"Only the {short[sure[0]]} screen's average trade is reliably above zero"
+        head = f"Only the {short[sure[0]]} screen's average trade has a 95 % range above zero"
     elif len(sure) == len(rows):
-        head = "Every screen's average trade is reliably above zero"
+        head = "Every screen's average trade has a 95 % range above zero"
     else:
-        head = f"The average trade is reliably above zero for {len(sure)} of {len(rows)} screens: " + ", ".join(short[k] for k in sure)
+        head = f"The average trade has a 95 % range above zero for {len(sure)} of {len(rows)} screens: " + ", ".join(short[k] for k in sure)
     titles(fig, head,
            "Dot = mean of the screen's trades; line = its 95 % range from resampling six-month blocks of signal months;\n"
            "tick = mean of all liquid large-caps bought at the same open with the same bracket.", gap=0.06)
@@ -266,7 +266,8 @@ def fig_edge(h: pd.DataFrame, out: Path) -> Path:
 
 
 # ---- figure 4: what the regime alone does ----------------------------------------------------------------
-def fig_regime_baseline(b: pd.DataFrame, out: Path) -> Path:
+def fig_regime_baseline(b: pd.DataFrame, out: Path, d: pd.DataFrame | None = None) -> Path:
+    """`d` (regime_differences.csv), when given, says which gaps between two regimes have a 95 % range that excludes zero."""
     w = b[b["window"].str.startswith("2018")].set_index("group")
     fig, ax = plt.subplots(figsize=(8.6, 3.9))
     fig.subplots_adjust(left=0.335, right=0.955, top=0.735, bottom=0.215)
@@ -288,10 +289,17 @@ def fig_regime_baseline(b: pd.DataFrame, out: Path) -> Path:
     ax.xaxis.set_major_formatter(lambda v, _: f"{v * 100:.0f} %")
     ax.set_xlabel("Share of all liquid large-caps that reached +12 % before −8 %", labelpad=8)
     spread = (max(vals) - min(vals)) * 100
-    titles(fig, f"The market regime alone moves the hit rate by {spread:.0f} points, far more than any screen does",
+    head = f"Any stock's hit rate differed by up to {spread:.0f} points between regimes"
+    if d is not None:
+        t = d[d["window"].str.startswith("2018") & d["measure"].str.startswith("target rate, +12")]
+        sure = [f"{r.a} vs {r.b}" for r in t.itertuples() if r.diff_lo > 0 or r.diff_hi < 0]
+        head += ("; no gap is confirmed" if not sure else f"; only {sure[0]} is confirmed" if len(sure) == 1
+                 else f"; {len(sure)} gaps are confirmed")
+    titles(fig, head,
            "Every stock of the universe bought at every open with the +12 % / −8 % bracket, March 2018 to May 2026, by the\n"
            "regime of the day before the purchase.", gap=0.062)
-    note(fig, "Regimes as defined in the prompts' Step 0 table (S&P 500 proxy vs its 200-day average, VIX). Table: baseline_by_regime.csv")
+    note(fig, "Regimes as in the prompts' Step 0 table (S&P 500 proxy vs its 200-day average, VIX). Tables: baseline_by_regime.csv, "
+              "regime_differences.csv")
     return save(fig, out, "fig4_regime_baseline")
 
 
@@ -458,7 +466,7 @@ def main(res_dir: Path, out_dir: Path) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     h = pd.read_csv(res / "headline.csv")
     made = [fig_hit_rates(h, out), fig_mean_per_trade(h, out), fig_edge(h, out),
-            fig_regime_baseline(pd.read_csv(res / "baseline_by_regime.csv"), out),
+            fig_regime_baseline(pd.read_csv(res / "baseline_by_regime.csv"), out, pd.read_csv(res / "regime_differences.csv")),
             fig_s00_episodes(pd.read_csv(res / "by_episode.csv"), out), fig_drift(pd.read_csv(res / "forward_returns.csv"), out),
             fig_empty(pd.read_csv(res / "funnel.csv"), out), fig_regime_calendar(pd.read_csv(res / "regime_calendar.csv"), out)]
     for f in made:

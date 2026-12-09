@@ -80,7 +80,7 @@ RULE_TEXT = {
     "X1_rsi_lt15": "RSI below 15 (\"falling knife\")",
     "X2_fence": "More than 25% below the 50-day average",
     "X1_chase": "Chase guard: more than 10% above the 20-day average or 20% above the 30-session low",
-    "X2_relapse": "Relapse guard: new 20-session closing low in the last 5 sessions",
+    "X2_relapse": "Relapse guard: a 20-session closing low made within the past five sessions",
     "X3_carryover": "Carry-over: RSI low below 15 fewer than 10 sessions ago",
     "X1_distribution": "Distribution guard: heavy-volume down day inside the pullback",
     "X2_trend_break": "Trend-break guard: close below the 200-day average in the last 10 sessions",
@@ -181,6 +181,21 @@ def esti(x, lo, hi, d: int = 2, f=spct) -> str:
 
 def cap(s: str) -> str:
     return s[0].upper() + s[1:] if s else s
+
+
+def few(r) -> bool:
+    """True when a result rests on fewer than MIN_EFF_MONTHS effective signal months; its range and p are then
+    not shown (METHODOLOGY.md, section 8)."""
+    return isnum(r.get("eff_months")) and float(r.eff_months) < MIN_EFF_MONTHS
+
+
+def est_r(r, x: str = "excess", lo: str = "ex_lo", hi: str = "ex_hi", d: int = 2, f=spct) -> str:
+    """`est` for one table row, without the range when the row rests on too few effective months."""
+    return f(r[x], d) if few(r) else est(r[x], r.get(lo), r.get(hi), d, f)
+
+
+def pval_r(r, p: str = "ex_p") -> str:
+    return "" if few(r) or not isnum(r.get(p)) else pval(r[p])
 
 
 def check(cond, claim: str) -> str:
@@ -376,6 +391,11 @@ class Report:
         d = f[f.scenario == key]
         return _one(d, _has(d.rule, rule_part), f"fundamentals_overlay {key}/{rule_part}", "rule")
 
+    def TD(self, key: str, px: bool = False) -> pd.Series:
+        """Stop-outs and holding periods of a screen's planned-test trades (trade_detail.csv)."""
+        t = self.T.get("trade_detail", px)
+        return _one(t, t.scenario == key, f"trade_detail {key}")
+
     def CAL(self, year: int | None = None) -> pd.Series:
         """Sessions per regime in one year, or summed over the main window (2018 onwards)."""
         c = self.T.get("regime_calendar")
@@ -518,9 +538,10 @@ class Report:
             base = ARM_BASE.get((key, r.arm), "any stock, plain bracket †" if mixed else "any stock bought at the same open, same bracket")
             rows.append([ARM_TEXT.get((key, r.arm), f"{r.arm}: {r.arm_label}"), num(r.n_signals), num(r.n_trades), pct(r.target), pct(r.stop),
                          pct(r.invalid) if isnum(r.invalid) and r.invalid > 0 else "", dec(r.hold, 0),
-                         est(r["mean"], r.mean_lo, r.mean_hi), base, est(r.excess, r.ex_lo, r.ex_hi)])
+                         est_r(r, "mean", "mean_lo", "mean_hi"), base, est_r(r)])
         return table(["How the pick is traded", "Signals", "Trades", "Target first", "Stop first", "Sold by the prompt's exit rule",
-                      "Sessions held", "Mean per trade (95% range)", "Compared with", "Picks minus that (95% range)"], rows, "lrrrrrrrlr")
+                      "Sessions held (mean)", "Mean per trade (95% range)", "Compared with", "Picks minus that (95% range)"], rows,
+                     "lrrrrrrrlr")
 
     def t_decomp(self) -> str:
         h = self.T.get("headline")
@@ -550,8 +571,8 @@ class Report:
             if not isnum(r.get("mean")):
                 rows.append([label, num(r.sessions), num(r.n_trades), "", "", "", "", ""])
                 continue
-            rows.append([label, num(r.sessions), num(r.n_trades), pct(r.target), est(r["mean"], r.mean_lo, r.mean_hi),
-                         f"{pct(r.base_target)} / {spct(r.base)}", est(r.excess, r.ex_lo, r.ex_hi), pval(r.ex_p)])
+            rows.append([label, num(r.sessions), num(r.n_trades), pct(r.target), est_r(r, "mean", "mean_lo", "mean_hi"),
+                         f"{pct(r.base_target)} / {spct(r.base)}", est_r(r), pval_r(r)])
         return table(["Sessions", "Count", "Trades", "Target hit", "Mean per trade (95% range)", "Any stock, same day: hit / mean",
                       "Selection edge (95% range)", "p"], rows)
 
@@ -728,7 +749,7 @@ class Report:
                          pval(h.ex_p)])
             d = t[(t.scenario == k) & (t.arm == arm)]
             for _, r in d.iterrows():
-                rows.append(["", r.set, num(r.n_trades), pct(r.target), spct(r["mean"]), est(r.excess, r.ex_lo, r.ex_hi), pval(r.ex_p)])
+                rows.append(["", r.set, num(r.n_trades), pct(r.target), spct(r["mean"]), est_r(r), pval_r(r)])
         return table(["Screen (own regime)", "Stocks traded", "Trades", "Target hit", "Mean per trade", "Selection edge (95% range)", "p"],
                      rows, "llrrrrr")
 
@@ -750,14 +771,17 @@ class Report:
             d = t[(t.scenario == k) & (t.group == "PRIMARY") & (t.pool == pool) & (t.top_n == n)]
             if len(d) == 0:
                 continue
-            row = [SHORT[k], dec(d.pool_names_per_day.iloc[0], 0)]
+            rnd = d[d.ranking.str.startswith("random")].iloc[0]
+            means = " / ".join(spct(d[d.ranking == rk].iloc[0]["mean"]) for rk in ("composite", "tech")) + f" / {spct(rnd['mean'])}"
+            row = [SHORT[k], num(d.pool_days.iloc[0]), dec(d.pool_names_per_day.iloc[0], 0), means]
             for rk in ("composite", "tech"):
                 r = d[d.ranking == rk].iloc[0]
-                row += [est(r.excess, r.ex_lo, r.ex_hi), f"{est(r.vs_pool, r.vs_pool_lo, r.vs_pool_hi)}; p {pval(r.vs_pool_p)}"]
-            r = d[d.ranking.str.startswith("random")].iloc[0]
-            row.append(f"{spct(r.excess)} (± {pp(r.seed_sd)} between draws)")
+                row += [est_r(r), f"{est_r(r, 'vs_pool', 'vs_pool_lo', 'vs_pool_hi')}; p {pval_r(r, 'vs_pool_p')}"]
+            row.append(f"{spct(rnd.excess)} (± {pp(rnd.seed_sd)} between draws)")
             rows.append(row)
-        return table(["Screen (own regime)", "Passers per session (mean)", f"Top {n} by the prompt's ranking weights: edge over the universe",
+        return table(["Screen (own regime)", "Sessions with a passer", "Passers per such session (mean)",
+                      "Mean per trade: prompt's ranking / technical score / at random",
+                      f"Top {n} by the prompt's ranking weights: edge over the universe",
                       "Same picks minus the average passer of the day", f"Top {n} by technical score: edge over the universe",
                       "Same picks minus the average passer of the day",
                       f"{n} passer{'s' if n > 1 else ''} picked at random: edge over the universe"], rows)
@@ -771,7 +795,7 @@ class Report:
         for _, r in d.iterrows():
             rows.append([cap(r.kind) if r.kind != last else "", cap(r.variant), num(r.n_trades),
                          pct(r.target) if isnum(r.get("target")) else "", spct(r["mean"]) if isnum(r.get("mean")) else "",
-                         est(r.excess, r.get("ex_lo"), r.get("ex_hi")), pval(r.ex_p) if isnum(r.get("ex_p")) else ""])
+                         est_r(r), pval_r(r)])
             last = r.kind
         return table(["What is changed", "Variant", "Trades", "Target hit", "Mean per trade", "Selection edge (95% range)", "p"], rows,
                      "llrrrrr")

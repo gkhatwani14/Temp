@@ -24,7 +24,7 @@ breakout (S03) and earnings-surprise drift (S04).
 | `screenbt/calibration.py` | how often the bootstrap ranges exclude a true zero (`calibration.csv`) |
 | `screenbt/prompt_facts.py` | the counts quoted in the report's lists of problems in the prompt text (`prompt_facts.csv`) |
 | `screenbt/figures.py`, `report.py` | charts, and the report built from `report/template.md` |
-| `tests/` | unit tests of indicators, simulator, look-ahead, scenario rules, statistics, the exit study and the prompt counts |
+| `tests/` | unit tests of indicators, simulator, look-ahead, scenario rules, statistics, the exit study, the prompt counts and the report's formats and checks |
 | `scripts/` | downloads and `run_all.sh` |
 
 ## Reproducing

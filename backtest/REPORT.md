@@ -8,10 +8,13 @@
 You asked whether the four newer prompts would work in their own market scenarios the way the oversold prompt does.
 
 **Judged the way you judge the oversold prompt (do the picks go up?), three of the four made money on average in their
-own regime and the fourth broke even. Judged more strictly (are the picks better than any other liquid stock bought on
-the same day?), none of the five screens, the oversold prompt included, shows an advantage the data can confirm.** The
-estimated advantage is positive for all five, between +0.1% and
-+0.3% per trade, which is too small to tell apart from zero with eight years of data.
+own regime and the fourth broke even, but only S02's average trade is steady enough for the data to confirm the gain.
+Judged more strictly (are the picks better than any other liquid stock bought on the same day?), none of the five
+screens, the oversold prompt included, shows an advantage the data can confirm.** The estimated advantage is positive
+for all five, between +0.1% and +0.3% per trade, which is too small to tell apart from zero with eight years of
+data. And traded with their brackets, none of the five did better than simply holding the S&P 500 over the same days.
+S01's +2.05% per trade, the largest figure in the table, rests on a few panic bursts: counted once per signal month it is
++0.79%.
 
 What was tested is the rule-based part of each prompt: the universe filter, the technical or earnings module (hard
 gates, exclusions, scorecard), the fundamental hard gates that can be rebuilt from history, and the bracket exit. It was
@@ -19,17 +22,56 @@ run on about 1,900 liquid US stocks a day from March 2018 to May 2026, each prom
 regime table assigns it to. The language model's own judgment, analyst price targets, broker ratings and London-listed stocks
 could not be tested.
 
-| Prompt | Tested in | Picks: target reached first / mean per trade (95% range) | Any liquid stock bought the same day | Picks minus any stock (95% range) | Verdict |
-| :-- | :-- | --: | --: | --: | :-- |
-| **S01 Early-Stage Recovery** | panic sessions (R1), 5,225 trades | 49.9% / +2.05% (−1.16% to +5.28%) | 48.0% / +1.76% | +0.29% (−0.69% to +1.08%) | Rose with the rebound from panic, as the oversold picks do. No selection advantage shown. Weaker in the quiet downtrend; in the weeks after a panic, once the index was back above its 200-day average, the picks trailed any stock. |
-| **S02 Pullback in an Uptrend** | uptrend sessions (R3, R4), 3,865 trades | 47.5% / +1.58% (+0.32% to +2.82%) | 45.2% / +1.25% | +0.33% (−0.15% to +0.88%) | The steadiest of the five: the only one whose average trade has a range above zero. Any stock bought on the same days made nearly as much, with a range that only just clears zero. Advantage over any stock not confirmed, and none over other stocks in an uptrend. |
-| **S03 Momentum Breakout** | calm-uptrend sessions (R4), 9,932 trades | 37.1% / −0.09% (−2.05% to +1.47%) | 35.6% / −0.41% | +0.32% (−0.10% to +0.73%) | Broke even with its +15% / −10% bracket. The calm uptrend it is assigned to is the hardest regime for bracket trades. Simply held for six months, the picks did beat the average stock (exploratory). |
-| **S04 Earnings-Surprise Drift** | earnings-season weeks, any regime, 1,730 trades | 46.4% / +1.26% (−0.38% to +2.83%) | 43.8% / +0.98% | +0.28% (−0.24% to +0.75%) | Made money on average; advantage over any stock not confirmed. Simply held for six months, the picks did beat the average stock (exploratory). |
-| *S00 Deep-Oversold (your trusted prompt, as control)* | panic sessions (R1), 16,973 trades | 43.3% / +0.39% (−2.11% to +4.58%) | 42.3% / +0.29% | +0.10% (−0.22% to +0.70%) | Made money in 8 of 9 panic episodes, which matches your experience. So did the average stock bought on those days. |
+**The table below buys every stock that passed a prompt's technical module on the day** (a median of
+36 a session for S01, 8 for S02, 68 for S03 and 3 for S04), before the fundamental gates and the
+ranking. The prompts themselves keep only the stocks that pass every hard gate, rank them, and write their full
+report, with entry, target and stop, on the first. Rebuilt as far as the data allow (without the analyst targets),
+that one stock did worse than the table for S01 and S02. On the sessions on which anything passed every rebuilt gate
+(78% of S01's sessions, 35% of S02's), it lost 0.42% and 0.64% per trade and trailed
+any stock bought the same day by 1.38 points (range −2.90 to +0.95) and 1.95 points
+(range −3.15 to −0.83). For S04 it did better (+2.19% per trade, 1.46 points ahead of any
+stock, range −0.27 to +3.32, on 81 trades); for S03 it broke even (−0.03% per
+trade), as the table does; for the oversold prompt it made +2.21% per trade, 0.98 points ahead of any stock (not
+confirmed). On the other sessions the prompts report on the closest miss instead (a "Soft Pass"), which could not be
+tested. These checks are exploratory and rest on 81 to 218 trades (section 6.3).
 
-"Target reached first" is the share of trades that hit the profit target (+12%, for S03 +15%) before the stop (−8%, for
-S03 −10%). The brackets and regimes differ, so these shares cannot be compared between rows; compare each row with
-the "any liquid stock" column beside it.
+*How to read the numbers.* A figure in brackets is a 95% range. If it includes zero, the data cannot tell a gain
+from a loss, and the report calls the result "not confirmed". The table is the one test per prompt that was fixed in
+advance; everything else in the report is "exploratory": a lead to test forward rather than a result, because among
+dozens of comparisons some look convincing by chance. "Points" are percentage points. The "technical module" is the
+price-and-volume screen inside each prompt; "off-regime" means that the prompt's own regime table does not assign it
+to that market state.
+
+| Prompt | Tested in | Picks: share reaching the target first / mean return per trade (95% range) | Any liquid stock bought the same day: share reaching the target first / mean return | Picks minus any stock: mean return per trade (95% range) | Picks minus the S&P 500 over the same days (95% range) | Verdict |
+| :-- | :-- | --: | --: | --: | --: | :-- |
+| **S01 Early-Stage Recovery** | panic sessions (R1), 5,225 trades | 49.9% / +2.05% (−1.16% to +5.28%) | 48.0% / +1.76% | +0.29% (−0.69% to +1.08%) | −0.79% (−2.41% to +0.39%) | Rose with the rebound from panic, as the oversold picks do, but its average trade cannot be told from zero. No selection advantage shown. Weaker in the quiet downtrend. In the weeks after a panic, when its list is longest, the picks lost 2.84% per trade once the index was back above its 200-day average, and trailed any stock; the prompt's own table calls those days off-regime but still lets it run. |
+| **S02 Pullback in an Uptrend** | uptrend sessions (R3, R4), 3,865 trades | 47.5% / +1.58% (+0.32% to +2.82%) | 45.2% / +1.25% | +0.33% (−0.15% to +0.88%) | −0.18% (−1.02% to +0.70%) | The steadiest of the five: the only one whose average trade has a range above zero, earned mostly in the nervous uptrend (R3: +2.24% per trade; calm uptrend, R4: +0.39%, not distinguishable from zero). Any stock bought on the same days made nearly as much. Stocks that were themselves in an uptrend (above their 200-day average, 50-day above the 200-day) made +1.52%, about as much as the picks: no advantage of the pullback pattern over a plain trend filter was shown. |
+| **S03 Momentum Breakout** | calm-uptrend sessions (R4), 9,932 trades | 37.1% / −0.09% (−2.05% to +1.47%) | 35.6% / −0.41% | +0.32% (−0.10% to +0.73%) | −0.94% (−1.79% to −0.03%) | Broke even with its +15% / −10% bracket. The calm uptrend it is assigned to is, with the quiet downtrend, the weakest regime for bracket trades. Held for six months, the picks beat the average stock (exploratory) but trailed the S&P 500 by 2.2 points (range −5.1 to +1.5). |
+| **S04 Earnings-Surprise Drift** | earnings-season weeks, any regime, 1,730 trades | 46.4% / +1.26% (−0.38% to +2.83%) | 43.8% / +0.98% | +0.28% (−0.24% to +0.75%) | −0.27% (−1.17% to +0.68%) | Made money on average, but its range includes zero, and it lost money in the two downtrend regimes (mostly in 2022). Advantage over any stock not confirmed. Held for six months, the picks beat the average stock (exploratory) and were 1.7 points ahead of the S&P 500 (range −2.0 to +5.4). |
+| *S00 Deep-Oversold (your trusted prompt, as control)* | panic sessions (R1), 16,973 trades | 43.3% / +0.39% (−2.11% to +4.58%) | 42.3% / +0.29% | +0.10% (−0.22% to +0.70%) | −0.50% (−1.30% to +0.78%) | Made money in 8 of 9 panic episodes, which matches your experience; so did the average stock bought on those days. The exception was the largest: in the 2020 crash it kept buying as the market kept falling, placing 44% of all its panic trades and losing 3.3% per trade. |
+
+"Target reached first" is the share of trades that hit the profit target (+12%, for S03 +15%) before the stop (−8%,
+for S03 −10%). Compare each row with the "any liquid stock" column beside it, not with the other rows: most rows
+differ in bracket or regime. That holds even for S00 and S01, which share the panic regime and the bracket. S01's
+higher figures come from the days it traded, not from better picks: S00 placed 7,388 of its trades in the
+February to June 2020 crash, S01 only 393. Counted once per signal day the two are level (48% and
+47% of trades reached the target; +1.66% and +1.47% per trade), and outside that episode the oversold picks reached
+the target more often (56% against 49%). The S&P 500 column compares each trade with the index
+(SPY, dividends included) from the same open to the same close. In these years the S&P 500, which weights large
+companies more, beat the average liquid stock, so beating "any liquid stock" is not the same as beating an index fund.
+
+**Prompt by prompt** (details in section 9.7). "Use" means: expect what the regime gives any liquid stock, as with
+the oversold prompt, and not more.
+
+* **S01:** only at small size, in its own regimes (panic sessions and, with a lower average, the quiet downtrend), as
+  a second way to buy the panic the oversold prompt buys; no trades once the index is back above its 200-day average.
+* **S02:** yes, traded simply (next open, +12% / −8%, without its extra entry and exit rules). It has the most
+  support of the four and earned mostly in nervous uptrends (R3).
+* **S03:** not yet, in either its written or its simple form; it needs a new exit and a forward test.
+* **S04:** only at small size, as a forward test, preferably in uptrend regimes and without the gap-floor exit.
+* **For all four:** buy every passer, or a random choice among them, not the stock the prompt ranks first. One
+  technical passer chosen at random each session made about +1.0% per trade in S02 and S04 (section 6.3), less than
+  the per-trade averages in the table, which count busy sessions more.
 
 ![Share of trades that reached the target before the stop, picks against all stocks bought the same day](results/figures/fig1_hit_rates.png)
 
@@ -43,19 +85,25 @@ the "any liquid stock" column beside it.
    uncertain: only the gap between the nervous and the calm uptrend (+6.9 points, range +0.5 to
    +13.2) has a range above zero, and it shrank from about 12 points in 2018 to 2022 to about
    3 from 2023 on. Within every regime there were good and bad days to buy: the label explains only
-   about 4% of the session-to-session variation in the target rate of any stock (section 3).
+   about 4% of the session-to-session variation in the target rate of any stock (section 3). In practice the regime
+   step is worth keeping as a filter that keeps a screen out of conditions where it did badly, above all S01 in the
+   uptrend regimes (section 9.1), not as a timing tool.
 2. **Selection adds a small amount that the data cannot confirm.** Pooled over the four new prompts, the picks beat
    any stock bought the same day by +0.30% (−0.06% to +0.64%) per trade and reached their
-   target +2.1 points more often (+0.3 to +3.6): 1.3 points fewer ran out of time or left the
-   data, and 0.8 points fewer were stopped out (range −2.4 to +0.9). Picks that merely moved more
-   than other stocks would have been stopped out more often, not less, so this does not look like a volatility effect.
-   But the stop-out difference cannot be told from zero and the comparison is exploratory, so the higher target rate
-   is encouraging, not proof of better entries. None of the four beat simply holding the S&P 500 over the same days.
+   target 2.1 points more often (+0.3 to +3.6). Measured against stocks of similar volatility instead,
+   the four edges average +0.31% (+0.30% against any stock), so the lead does not come from simply moving more.
+   The higher target rate has a range above zero, but it was not the test fixed in advance: treat it as a lead to
+   check in live use, not as proof. **Traded with the bracket, none of the four beat simply holding the S&P 500 over
+   the same days:** the index made 0.18 (S02), 0.27 (S04), 0.79 (S01) and 0.94 (S03) points more per
+   trade. Only S03's shortfall has a range that excludes zero, and only just (−1.79 to −0.03).
 3. **The oversold prompt is no different.** Its picks made money in most panic episodes, as you observed, and so did
    the stocks it did not pick: the picks' advantage is +0.10% (−0.22% to +0.70%) per trade. What you have seen working
-   is mostly "buy liquid stocks in a panic": the oversold prompt has no regime table of its own, but its RSI-below-30
-   gate fills the list mostly in selloffs, and on those days the average liquid stock rose about as much as the
-   picks (section 5).
+   in panics is mostly "buy liquid stocks in a panic". But the oversold prompt has no regime table, and its
+   RSI-below-30 gate is not confined to selloffs: it finds more names on a panic day (a median of
+   54, against 16 to 30 in the other regimes), but panic days are rare, so 72% of its signals
+   came on other days. On those days its picks did about what any stock did, and in the calm uptrend (R4) they lost
+   0.69% per trade and trailed any stock (exploratory). If you run it every day, the change the data suggest
+   is to give it the regime step and to skip calm uptrends (sections 5 and 9.6).
 4. **Two of the prompts' own exit rules lowered the results; most other rules made no measurable difference.** On
    the same entries, S02's exit on a close below the moving average lowered the average trade by 0.59 percentage
    points and S04's exit on a close below the gap floor by 0.37. Both are exploratory comparisons whose ranges only
@@ -66,11 +114,17 @@ the "any liquid stock" column beside it.
    the others. When nothing passes, the prompts tell the model to list the three closest misses as a watchlist and
    still write its full report, with entry, target and stop, on the closest one (a "Soft Pass"). For S02 and S04
    that fallback is therefore the normal output, not the exception (section 6).
-6. **Held for six months without a bracket, the breakout and earnings-drift picks did beat the average stock**, by
-   +1.8% (+0.6% to +3.3%) and +2.1% (+0.6% to +3.6%) (exploratory). The advantage is broad, not a few outliers: random
-   stocks bought on the same days had best 1% about as large as the picks' best 1%, and without each set's best 1% the
-   picks were still 1.8 and 2.1 points ahead. A bracket cuts that drift short, through its stop as well as its
-   target (section 6.6). The early-recovery picks lagged when held.
+6. **Held for six months without a bracket, the breakout and earnings-drift picks beat the average liquid stock**, by
+   +1.8% (+0.6% to +3.3%) and +2.1% (+0.6% to +3.6%) (exploratory). The lead is spread across the picks,
+   not carried by a few big winners: random stocks bought on the same days had best 1% about as large as the picks'
+   best 1%, and without each set's best 1% the picks were still 1.8 and 2.1 points ahead of the random stocks
+   treated the same way. Against the S&P 500 over the same six months, however, the breakout picks were
+   2.2 points behind (range −5.1 to +1.5) and the earnings-drift picks 1.7 points ahead (range
+   −2.0 to +5.4), neither confirmed. Holding also meant deep drawdowns: 43% of the breakout positions were
+   down 20% or more at some point. In the earlier years 2014 to February 2018 (only stocks still listed later) the
+   breakout picks' six-month lead was smaller, +0.5% (−0.9% to +2.0%). A bracket cuts the drift short, through its stop as
+   well as its target (section 6.6). The early-recovery picks lagged when held: 2.6 points behind any stock
+   (range −6.7 to +0.3) and 3.7 points behind the index (range −7.1 to −1.2).
 
 ![Mean return per trade with its 95% range](results/figures/fig2_mean_per_trade.png)
 
@@ -78,23 +132,31 @@ the "any liquid stock" column beside it.
 
 ### What I would change first
 
-1. **Make the regime step complete and binding.** Close the two gaps in the regime table, say how long a reading
-   must hold, and where the results say so replace the instruction to run an off-regime screen anyway by "no trade": for S01
-   in the uptrend regimes, where its picks lost money and trailed any stock (section 9.1).
+1. **Make the regime step complete and binding.** Give the regime table a row for every market state: it has none
+   for an index above its 200-day average with the VIX above 25, and it does not say what a flat average means when
+   the index is below it (together 13% of the sessions tested). Say how many closes a new reading must
+   last. Where the results support it, make "off-regime" mean "no trade" instead of "run the screen anyway and note
+   the mismatch": for S01 in the uptrend regimes, where its picks lost money and trailed any stock (section 9.1).
 2. **Decide whether the hard gates are gates, and drop the report on a "Soft Pass".** With the hard gates that can be
    rebuilt, nothing passes on most sessions for S02 and S04. The prompts already call an empty table information and
    keep the closest misses as a watchlist, but they still have the model write a full report, with entry, target and
    stop, on a stock that failed a hard gate; they should stop at the watchlist. Where the stocks that passed every
-   gate did better (S04, on few trades), keep the gates; where they did worse (S01, S02), turn the growth and
-   valuation gates into scored items instead (sections 6.4 and 9.1).
+   gate did better (S04, on few trades; perhaps S03), keep the gates. Where they did worse (S02, by a margin outside
+   the noise) or no better (S01), turn the growth and valuation gates into scored items instead (sections 6.4 and
+   9.1).
 3. **Trade the simple version.** Buy at the next open with the fixed bracket. Drop S02's moving-average exit and
    S04's gap-floor exit, and do not wait for S01's limit fill or S02's turn signal (sections 6.1 and 9.2 to 9.5).
-4. **Stop ranking by the scorecards.** No scorecard was shown to rank the picks, and the rebuilt first-ranked stock
-   was no better than a random passer. List the passers unranked, or rank them by an upward FY1 revision and a positive
-   three-year price return (section 6.3).
-5. **Do not use S03 as written, and test a longer hold for S03 and S04.** Their picks kept drifting ahead of the
-   average stock for six months, which the bracket cuts short. This needs a forward test before it is relied on
-   (sections 6.2 and 6.6).
+4. **Do not let the ranking choose the stock.** Neither the scorecards nor the prompts' weighted ranking, as far as
+   it could be rebuilt, picked better stocks. The first-ranked passer was never measurably better than one chosen at
+   random, and in S01, S02 and S04 it trailed the day's average passer (by 0.82, 0.85 and 0.52 points; S02's
+   range lies clearly below zero, S01's only just, S04's includes zero). The results in this report are those of
+   buying every passer; if you buy fewer, choose them at random. A ranking built on an upward FY1 revision and a
+   positive three-year price return would need its own test first (sections 6.3 and 6.5).
+5. **Do not trade S03 yet, in either its written or its simple form, and test a longer hold for S03 and S04 at small
+   size first.** With its bracket in the calm uptrend S03 broke even and trailed the S&P 500. Both screens' picks
+   kept drifting ahead of the average stock for six months, which the bracket cuts short, but held they did not
+   clearly beat the S&P 500 (S03 2.2 points behind, S04 1.7 ahead), and for S03 the drift was weaker in the
+   earlier years. This needs a forward test before it is relied on (sections 6.2 and 6.6).
 6. **Give the model the candidate list, and keep a log.** The technical modules need daily prices for about 2,000
    stocks, which the prompts assign to no source and a chat model cannot process. Compute the pass list with a
    script and record every live pick against an equal-weighted basket bought the same day (section 9.1).
@@ -103,20 +165,32 @@ the "any liquid stock" column beside it.
 
 * The back-test checks the mechanical rules, not the language model. A model running these prompts also reads
   analyst targets, broker ratings and news, applies judgment, and writes its report on the one stock it ranks first.
-  If those steps add value, this test cannot see it; if they subtract value, it cannot see that either.
-* "Not confirmed" is not "disproved". For each new screen the data would only have detected, four times in five, an
-  advantage of roughly 0.6 to 1.3 percentage points per trade or more, and more still for the early-recovery
-  screen, whose ranges are too narrow (section 2). Smaller real advantages are compatible with everything shown here.
+  The part of that ranking that could be rebuilt did not pick better stocks than the day's average passer (section
+  6.3); whether the analyst targets, the news and the model's own judgment add or subtract value, this test cannot
+  see. The results in this report are those of buying every passer, not of the one stock the prompt reports on.
+* "Not confirmed" is not "disproved". For S02 to S04 the data would only have detected, four times in five, an
+  advantage of about 0.6 to 0.8 percentage points per trade or more; for the early-recovery screen about
+  1.3 points, and in truth more, because its ranges are too narrow (section 2). An advantage the size the screens
+  show, about 0.3 points, could be real and would usually go unseen here.
 * Panic sessions are rare (230 of the 2,052 sessions tested). Merged when no more than 20 sessions apart, they form
   9 episodes, which belong to about six separate market events (late 2018, 2020, 2022, March 2023, spring 2025 and
   spring 2026). Everything said about S00 and S01 rests on that handful of events.
 
 ## 2. How to read the results
 
-**A trade.** A stock that passes a screen at the close is bought at the next session's open. It is sold when it first
+**A trade.** A stock that passes a screen at the close is bought at the next session's open. Everything the screen
+reads is taken as it was known at that close: the universe of that day (market cap and 90-day traded value), financial
+statements only 45 to 90 days after the period end, weekly estimate and rank snapshots from the session after their
+date, and an earnings reaction from the release time (METHODOLOGY, sections 2.2 to 5). The stock is sold when it first
 touches the profit target or the stop named in the prompt (+12% / −8%; S03: +15% / −10%), or at the close of the 126th
 session if neither is reached. If one day's range contains both levels, the stop is assumed to have come first. Costs
 of 0.10% per round trip are deducted. A stock is not bought again while it is still held. Dividends are included.
+
+A stop is not a guaranteed −8% (S03: −10%). From the second session on, a stock that opens below its stop is sold at that open.
+In the screens' own regimes 15% to 21% of the stop-outs happened this way, losing 9.6% (S04) to
+12.3% (S03) on average, and up to 0.4% of a screen's trades lost more than a fifth, the worst about half their value,
+in a single gap (one larger loss is a data error, section 7). All averages in this report include these losses; size
+positions with them in mind.
 
 **Two yardsticks.** The first is the one you use: did the picks reach their target more often than their stop, and
 did the average trade make money? The second removes the market's contribution: every liquid stock in the universe is
@@ -127,17 +201,23 @@ stocks rise, so both are shown throughout.
 **The 95% range and p.** Signals cluster: one bad month produces hundreds of losing trades that are really one event.
 The ranges come from resampling whole six-month blocks of signal months 4,000 times, which respects that clustering. A
 range that includes zero means the data cannot tell a gain from a loss; p is the share of resamples in which the picks
-did no better than what they are compared with. The ranges are too narrow where a result rests on few independent
-months. In simulations built from each screen's own months, shifted so that the true advantage is zero, the range of
-the selection edge lay wholly above zero in 2% to 4% of cases for S02 to S04, against the 2.5% it should
-be, but in 9% for S01 and 11% for S00, the two panic screens. For the average trade of the panic
-screens, whose signals come in a few bursts, it was 16% to 30%. A result that only just clears zero is
-therefore treated as unproven. For the panic screens it takes a p below about 0.01 to keep false alarms near 5%, and
-their average-trade ranges cannot confirm anything on their own.
+did no better than what they are compared with. Where a result rests on fewer than five independent months, no range
+or p is shown.
+
+How often do these ranges raise a false alarm? The analysis was rerun many times on made-up histories, built from
+each screen's own months but shifted so that the true advantage is zero. For S02 to S04 the range of the selection
+edge wrongly lay above zero in 2% to 4% of runs, close to the 2.5% it should be, so their ranges can be
+read at face value. For the two panic screens, whose signals come in a few bursts, it wrongly lay above zero in
+9% (S01) and 11% (S00) of runs, and the range of their average trade in 16% to 30%. So for S00
+and S01 the ranges are too narrow: a result needs a p below about 0.01 to keep false alarms near 5%, and their
+average-trade ranges cannot confirm a gain on their own. For every screen, a result that only just clears zero is
+treated as unproven.
 
 **Planned test and exploration.** One test per prompt was fixed in advance: the picks of the technical module,
 bought at the next open with the bracket, in the prompt's own regime, against the same-day universe. Those five rows
-are the table above. Everything else in this report (other entries and exits, single rules, scorecards, other
+are the table in section 1. For the four new prompts the selection edge has a one-sided p of 0.24 (S01), 0.098
+(S02), 0.070 (S03) and 0.15 (S04); adjusted for testing four prompts (Holm's method) they are 0.28 to 0.30, so
+none of the four planned tests is passed. Everything else in this report (other entries and exits, single rules, scorecards, other
 regimes, holding periods) is exploration: useful for deciding what to change, but with dozens of comparisons some
 will look significant by chance.
 
@@ -177,9 +257,10 @@ Three things follow.
   average. That range only just clears zero and rests on about six market events; in simulations a range of this kind
   lay wrongly above zero in 11% of cases. This is the background against which the oversold and early-recovery
   prompts operate, and it explains most of what they deliver.
-* **The calm uptrend (R4) is the hardest regime for a bracket trade.** A random stock reached +15% before −10% in only
-  36.6% of trades and gained +1.4% over six months. The breakout prompt is assigned to exactly this
-  regime. In this window calm stretches were several times followed by a sell-off (late 2018, early 2020, early
+* **The calm uptrend (R4) and the quiet downtrend (R2) were the hardest regimes for a bracket trade.** A random stock
+  reached +15% before −10% in only 36.6% of trades in R4 and 37.9% in R2; R4 was slightly lower, but the two
+  cannot be told apart (table below). Held six months, a stock bought in R4 gained only +1.4%. The breakout prompt is
+  assigned to exactly this regime. In this window calm stretches were several times followed by a sell-off (late 2018, early 2020, early
   2022); from 2023 on, trades opened in calm sessions did better (appendix B).
 * **R3 was kinder than R4.** The pullback prompt, which runs in both, earned +2.24% per trade in R3 and
   +0.39% in R4, and any stock bought on its days +1.85% and +0.19%.
@@ -218,19 +299,22 @@ Panic sessions are rare and bunched, which limits how much can be learned about 
 | 2026 | 9 | 4 | 41 | 31 | 85 |
 | 2018 onwards | 231 | 207 | 837 | 821 | 2,096 |
 
-The table counts whole calendar years. The test window runs from 1 March 2018 to 5 May 2026 (2,052 sessions); the
+The table counts calendar years from January 2018 up to the last signal day (5 May 2026, so 2026 is partial) and
+includes four sessions that the test leaves out because the data hold an intraday snapshot instead of the close;
+hence 2,096 sessions rather than 2,052. The test window runs from 1 March 2018 to 5 May 2026 (2,052 sessions); the
 last signal day leaves room inside the data for a six-month trade and for the entries that wait several days.
 
 **A gap in the regime table.** The table has no row for "index above its 200-day average with VIX above 25 and the
 average not flat": R3 as written stops at VIX 25. That state occurred on 89 of the sessions tested and
 is counted as R3 here. Leaving those sessions out changes S02's edge from +0.33% to +0.21% and S04's from
-+0.28% to +0.20%. The sentence "R3 takes precedence over R4 when the slope is flat" also leaves
++0.28% to +0.20%. The rule that R3 "takes precedence" over R4 for a flat slope also leaves
 open what happens when the index is *below* a flat average. That is not a corner case: it was true on 169 of the
 435 sessions below the average. This report keeps such days in R1 or R2. Together the two gaps cover 258 of the 2,052 sessions
 (13%), on which two careful readers of the table can disagree. The table's "flat" (a change of less than
 2% over 60 sessions) also covers an index rising at up to about 8.7% a year, so a calm, steadily rising market can
 be read as R3 rather than R4. Read the other way (a flat average always
-means R3), 23% of the oversold prompt's panic signals would move to the pullback prompt's regime (appendix A).
+means R3), 23% of the oversold prompt's panic signals would move to the pullback prompt's regime: R1 would keep
+27,232 of its 35,492 signals and lose 18% of its trades (appendix A).
 
 ## 4. The four new prompts, one by one
 
@@ -252,7 +336,7 @@ low in the last five sessions, and stocks whose RSI low was below 15 fewer than 
 
 **In panic sessions (R1), its own regime**
 
-| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
+| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held (mean) | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
 | :-- | --: | --: | --: | --: | --: | --: | --: | :-- | --: |
 | Simple version: bought at the next open, +12% / −8% bracket | 18,426 | 5,225 | 49.9% | 48.3% |  | 21 | +2.05% (−1.16% to +5.28%) | any stock bought at the same open, same bracket | +0.29% (−0.69% to +1.08%) |
 | Next open, with the prompt's exit on a close below the higher low | 18,426 | 5,311 | 48.1% | 39.6% | 10.8% | 20 | +1.97% (−1.11% to +5.16%) | any stock, plain bracket † | +0.22% (−0.67% to +0.96%) |
@@ -291,8 +375,10 @@ low in the last five sessions, and stocks whose RSI low was below 15 fewer than 
 
 * In the quiet downtrend (R2, its secondary regime) the picture is the same at a lower level: +1.36% per trade,
   advantage +0.19% (−0.39% to +0.84%).
-* In the uptrend regimes, where the regime table switches the prompt off, the picks lost 0.19% per trade
-  and did worse than any stock (−0.39%, range −0.68% to −0.06%). The regime table is right to keep it out of uptrends.
+* In the uptrend regimes, which the regime table marks as off-regime for this prompt (it still runs there; see
+  problem 1), the picks lost 0.19% per trade
+  and did worse than any stock (−0.39%, range −0.68% to −0.06%). The regime table is right to mark uptrends as
+  off-regime; the prompt should stop there, not just note the mismatch.
 * The prompt expects its list to fill in the weeks after a broad selloff. On sessions within 30 sessions after the
   last panic session, but no longer in panic, the picks made +0.12% per trade with a 40.2% target rate
   (8,290 trades). That average mixes two situations. While the index was still below its 200-day
@@ -311,7 +397,7 @@ low in the last five sessions, and stocks whose RSI low was below 15 fewer than 
 | Exclusion rule | Share of gate passers it flags: alone / with other rules too | Trades from the stock-days only this rule flags (traded on their own) | Edge of those trades | Edge of the kept trades | Kept minus those trades (95% range) | Share of resamples in which the rule did not help |
 | :-- | --: | --: | --: | --: | --: | --: |
 | Chase guard: more than 10% above the 20-day average or 20% above the 30-session low | 50% / 53% | 6,278 | −1.00% | +0.29% | +1.30% (−0.10% to +2.36%) | 0.037 |
-| Relapse guard: new 20-session closing low in the last 5 sessions | 5% / 7% | 1,309 | +0.45% | +0.29% | −0.16% (−1.19% to +0.34%) | 0.71 |
+| Relapse guard: a 20-session closing low made within the past five sessions | 5% / 7% | 1,309 | +0.45% | +0.29% | −0.16% (−1.19% to +0.34%) | 0.71 |
 | Carry-over: RSI low below 15 fewer than 10 sessions ago | 0% / 0% | 3 | −8.39% | +0.29% | +8.68% | n/a |
 
 | Scorecard item | Points | Share of trades that get it | Edge with the point | Edge without | Difference (95% range) | Share of resamples in which the point did not help |
@@ -330,8 +416,8 @@ low in the last five sessions, and stocks whose RSI low was below 15 fewer than 
   (+0.01%, range −0.56% to +0.64%). A rising 20-day average went with *worse* results
   (−0.99%, range −2.07% to −0.19%). Each extra scorecard point changed the advantage by
   +0.07% (−0.20% to +0.33%).
-* Held for six months without the bracket, the picks lagged any stock bought the same day by
-  −2.6% (−6.7% to +0.3%) and the index by −3.7% (−7.1% to −1.2%). If this screen is used at all, it is
+* Held for six months without the bracket, the picks trailed any stock bought the same day by
+  2.6 points (range −6.7 to +0.3) and the index by 3.7 points (range −7.1 to −1.2). If this screen is used at all, it is
   as a short bracket trade, not as a way to find six-month holdings.
 * A median of 36 stocks pass the technical module on a panic session; 3 remain after the fundamental hard gates
   that can be rebuilt, and nothing remains on 22% to 27% of sessions.
@@ -371,8 +457,8 @@ low in the last five sessions, and stocks whose RSI low was below 15 fewer than 
 **Verdict.** In panic sessions the early-recovery picks rose about as often as any stock bought on those days. Per
 trade they reached the target more often than the oversold picks (50% against 43%), but that is the 2020 episode, in
 which S00 placed 7,388 trades and S01 393. Counted per signal day the two were level (47% and 48%), and outside
-that episode the oversold picks reached the target more often (56% against 49% per trade). There is no
-evidence that it selects better stocks. In the weeks after a panic it made money on average only while the index was
+that episode the oversold picks reached the target more often (56% against 49% per trade). The data do
+not show that it selects better stocks. In the weeks after a panic it made money on average only while the index was
 still below its 200-day average; once the index was back above it, the picks trailed any stock bought on the same
 days. It is usable as a second way to buy the panic regime; it is not validated as a recovery screen.
 
@@ -385,7 +471,7 @@ sessions, and stocks more than 20% below their 52-week high.
 
 **In uptrend sessions (R3 and R4), its own regime**
 
-| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
+| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held (mean) | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
 | :-- | --: | --: | --: | --: | --: | --: | --: | :-- | --: |
 | Simple version: bought at the next open, +12% / −8% bracket | 17,325 | 3,865 | 47.5% | 50.6% |  | 26 | +1.58% (+0.32% to +2.82%) | any stock bought at the same open, same bracket | +0.33% (−0.15% to +0.88%) |
 | The prompt's entry (only on a turn-signal day), bracket only | 6,689 | 2,145 | 44.5% | 53.4% |  | 27 | +1.01% (−0.02% to +2.01%) | any stock bought at the same open, same bracket | −0.14% (−0.76% to +0.61%) |
@@ -395,15 +481,15 @@ sessions, and stocks more than 20% below their 52-week high.
 * Bought at the next open, 47.5% of trades reached +12% before −8% and the average trade made
   +1.58% (+0.32% to +2.82%). This is the only one of the five screens whose range for the average trade lies
   above zero, and its trades are spread over 86 months, so no single episode dominates. The lower end is close to
-  zero; in simulations a range of this kind lay wrongly above zero in 4% of cases rather than 2.5%, so "above
-  zero" is likely, not certain.
+  zero; in simulations a range of this kind lay wrongly above zero in 4% of cases rather than 2.5%, so the range
+  is somewhat too narrow, and a lower end this close to zero is suggestive rather than proof.
 * Any liquid stock bought at the same opens: 45.2% and +1.25%, with a range that reaches down to about
   zero (+0.05% to +2.29%). The picks' advantage is
   +0.33% (−0.15% to +0.88%); they reached the target +2.3 points more often (+0.1 to +4.7).
 * **Against other stocks in an uptrend the advantage disappears.** Buying every stock that is above its 200-day
   average with the 50-day above the 200-day, on the same days, made +1.52% per trade; the picks are ahead
-  of that by +0.06% (−0.39% to +0.55%). What works is the uptrend filter. The pullback pattern
-  itself adds nothing that can be measured.
+  of that by +0.06% (−0.39% to +0.55%). Whatever lead the picks have over any stock, other
+  uptrend stocks bought on the same days had too. The pullback pattern itself adds nothing that can be measured.
 * **The prompt's exit rule ends most trades early and lowered the result.** Selling on a close below the 200-day
   average (or the 100-day average when that was the named support) ends 54% of trades, and the average trade lasts
   13 sessions instead of 26. The share that reaches the target falls from 47% to 30%, and on the same entries the average trade
@@ -503,9 +589,11 @@ no support to the idea that the fundamental gates improve this screen.
 
 **Verdict.** Traded simply (buy at the next open, hold to +12% or −8%), the pullback prompt has the steadiest
 record of the five: a positive average trade, spread over many separate months. Its results come from being in
-uptrending stocks in an uptrending market, which any stock bought on the same days shared; the pullback pattern, the
-turn signal and the scorecard add nothing measurable, the moving-average exit lowered the result, and the complete
-prompt with its fundamental gates finds nothing on about two sessions in three.
+uptrending stocks in an uptrending market, which other uptrend stocks bought on the same days shared; the pullback
+pattern, the turn signal and the scorecard add nothing measurable, and the moving-average exit lowered the result. The
+complete prompt with its fundamental gates finds nothing on about two sessions in three, and when it does find names
+they trailed any stock by about 1.5 points (range below zero). The steady record is that of the technical module
+bought whole, not of the prompt as written.
 
 ### 4.3 S03 Momentum Breakout
 
@@ -516,7 +604,7 @@ breakout level. The prompt's third exclusion, of late-stage bases, could not be 
 
 **In calm-uptrend sessions (R4), its own regime**
 
-| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
+| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held (mean) | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
 | :-- | --: | --: | --: | --: | --: | --: | --: | :-- | --: |
 | Simple version: bought at the next open, +15% / −10% bracket | 60,105 | 9,932 | 37.1% | 56.8% |  | 38 | −0.09% (−2.05% to +1.47%) | any stock bought at the same open, same bracket | +0.32% (−0.10% to +0.73%) |
 | The prompt's entry (only within 5% above the breakout level), bracket only | 44,413 | 8,759 | 36.6% | 57.0% |  | 39 | −0.19% (−2.18% to +1.44%) | any stock bought at the same open, same bracket | +0.22% (−0.19% to +0.61%) |
@@ -530,10 +618,11 @@ breakout level. The prompt's third exclusion, of late-stage bases, could not be 
   even: −0.09% (−2.05% to +1.47%) per trade.
 * Any liquid stock bought at the same opens did slightly worse: 35.6% and −0.41%. The picks' advantage is
   +0.32% (−0.10% to +0.73%), and they reached the target +1.6 points more often (−0.2 to +3.3).
-* **The regime is the problem, not the screen.** The calm uptrend is where a bracket trade did worst for every stock
-  (section 3). In the nervous uptrend (R3), which the regime table does not assign to this prompt, the same screen
-  made +1.47% per trade, but any stock made +1.85% there. The prompt's relative advantage is in R4 and its
-  absolute results are better elsewhere.
+* **The regime makes bracket trades hard, but moving the screen does not help.** The calm uptrend was, with the
+  quiet downtrend, the weakest regime for a bracket trade for the average stock (section 3). In the nervous uptrend
+  (R3), which the regime table does not assign to this prompt, the same screen made +1.47% per trade, but any stock
+  made +1.85% there. The prompt's relative advantage is in R4; its absolute results were better in R1 and R3 but worse
+  in R2 (−0.35% per trade), and in every other regime the picks trailed any stock.
 * **The buy-zone entry and the failed-breakout exit change the shape of the trades, not the result.** The exit rule
   sells 61% of trades, halves the average holding period (20 sessions instead of 38) and cuts stop-outs from 57% to 14%, but the average
   stays where it was (−0.11%; effect of the exit 0.00% (−0.86% to +1.11%)).
@@ -638,14 +727,17 @@ the fundamental hard gates, nothing on 11% to 19% of sessions. The stocks that p
 5. **The base leg has no trend condition.** A close above an eight-week base counts even well below the 52-week
    high, although the scorecard note says the gate guarantees a price near it. Such breakouts were
    9% of signals and had the weakest result of the breakout types (−0.40% against any stock).
-6. **The regime it is given is the hardest one, and the label does not stay put.** The calm uptrend is where a
-   +15% / −10% bracket did worst for every stock (section 3), and its stretches lasted a median of
+6. **The regime it is given is one of the two hardest, and the label does not stay put.** The calm uptrend is,
+   with the quiet downtrend, where a +15% / −10% bracket did worst for the average stock (section 3), and its stretches lasted a median of
    5 sessions against a holding period of up to 126. As in the other prompts, the rebuilt fundamental gates
    leave a median of 3 names a session from about 68, and a "Soft Pass" report follows when none is left.
 
 **Verdict.** As a bracket trade in the regime it is assigned to, the breakout prompt broke even. In this sample it
 did select stocks that went on to outperform the average stock over months, which is what momentum is known for, but
-the bracket and the regime assignment work against it. Of the four it is the one whose design most needs changing.
+the bracket and the regime assignment work against it. Of the four it is the one whose trade most needs redesigning:
+its picks did about as well against other stocks as the other screens' picks did, but no bracket tried did better
+than break even in the calm uptrend, and in the other regimes its picks did worse on average than any stock bought on
+the same days.
 
 ### 4.4 S04 Earnings-Surprise Drift
 
@@ -658,7 +750,7 @@ tested from 2020 on.
 
 **In earnings-season weeks, its own regime**
 
-| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
+| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held (mean) | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
 | :-- | --: | --: | --: | --: | --: | --: | --: | :-- | --: |
 | Simple version: bought at the next open, +12% / −8% bracket | 6,577 | 1,730 | 46.4% | 52.9% |  | 26 | +1.26% (−0.38% to +2.83%) | any stock bought at the same open, same bracket | +0.28% (−0.24% to +0.75%) |
 | The prompt's entry (not before the second session after the reaction day), bracket only | 6,512 | 1,723 | 46.4% | 52.9% |  | 26 | +1.27% (−0.38% to +2.85%) | any stock bought at the same open, same bracket | +0.27% (−0.24% to +0.75%) |
@@ -686,14 +778,15 @@ tested from 2020 on.
 | Its own regime (earnings season, any regime) | 738 | 1,730 | 46.4% | +1.26% (−0.38% to +2.83%) | 43.8% / +0.98% | +0.28% (−0.24% to +0.75%) | 0.15 |
 | Outside the earnings season | 834 | 841 | 42.7% | +0.56% (−0.88% to +2.10%) | 41.4% / +0.46% | +0.11% (−0.64% to +0.93%) | 0.40 |
 | R1 | 220 | 250 | 35.6% | −0.89% (−3.49% to +1.86%) | 40.9% / +0.29% | −1.18% (−2.02% to +0.60%) | 0.93 |
-| R2 | 136 | 269 | 36.4% | −0.52% (−3.27% to +4.82%) | 35.8% / −0.61% | +0.09% (−0.88% to +2.05%) | 0.38 |
+| R2 | 136 | 269 | 36.4% | −0.52% | 35.8% / −0.61% | +0.09% |  |
 | R3 | 634 | 1,155 | 49.2% | +1.84% (+0.06% to +3.38%) | 45.7% / +1.36% | +0.49% (−0.04% to +1.01%) | 0.035 |
 | R4 | 582 | 1,061 | 45.6% | +1.10% (−1.39% to +3.06%) | 41.5% / +0.51% | +0.59% (−0.10% to +1.29%) | 0.044 |
 | All sessions | 1,572 | 2,291 | 45.4% | +1.07% (−0.50% to +2.64%) | 42.7% / +0.74% | +0.33% (−0.12% to +0.78%) | 0.079 |
 
 The prompt is assigned to "any regime". In the two uptrend regimes the picks made +1.84% and
 +1.10% per trade; in the two downtrend regimes they lost 0.89% and 0.52%
-(519 trades, 372 of them in 2022). Both ranges include zero. In the quiet downtrend any stock
+(519 trades, 372 of them in 2022). The panic-session range includes zero, and the quiet-downtrend result rests on about
+4 independent months, too few for a range. In the quiet downtrend any stock
 bought on the same days lost about as much (−0.61%); in panic sessions any stock made +0.29% and the picks trailed it
 by 1.18 points (−1.18%, range −2.02% to +0.60%), 64% of those trades in 2022. The downtrend result is mostly one difficult
 year rather than a measured weakness of the screen, but in that year the picks did worse than the market in panic
@@ -756,15 +849,16 @@ sessions. Outside the earnings-season weeks the screen still fires on late repor
   −0.08% (−0.42% to +0.21%).
 * **Simply held, the picks did beat the average stock** (exploratory): +2.1% (+0.6% to +3.6%) after six months,
   and +1.7% (−2.0% to +5.4%) against the S&P 500. As with the breakout picks the advantage is broad: the
-  picks' best 1% (+172%) were no bigger winners than the best 1% of random stocks bought on the same days (+165%),
+  picks' best 1% (+172%) were about as large as the best 1% of random stocks bought on the same days (+165%),
   and without each set's best 1% the picks were +0.3% against the average stock and the random stocks −1.8%.
 
 **How many names it finds.** This is the narrowest screen: a median of 3 passers per session and none on
 21% of earnings-season sessions. After the fundamental hard gates nothing is left on 69% to 74% of
 sessions. The stocks that passed everything (96 to 124 trades in six years, about fifteen to twenty a year) did
 better: +2.52% to +3.76% per trade, an advantage over any stock of +1.75% (+0.27% to +3.16%) to
-+2.91% (+1.42% to +4.38%). This is the one place where the fundamental gates go with better results. It is also
-one cell among many that were looked at, on few trades, so it is worth watching and too thin to rely on.
++2.91% (+1.42% to +4.38%). This is the one screen where the stocks that passed every rebuilt gate did measurably better
+than any stock (S03's full passers were also ahead, without a confirmed difference). It is also one cell among many
+that were looked at, on few trades, so it is worth watching and too thin to rely on.
 
 **Problems in the prompt text**
 
@@ -801,17 +895,17 @@ one cell among many that were looked at, on few trades, so it is worth watching 
    74% of season sessions, and the fallback then writes a full report on a stock that failed a gate, although in this
    screen the stocks that passed every gate were the better ones (see above).
 
-**Verdict.** The earnings-drift prompt made money on average, more reliably in uptrend regimes, and its picks kept
-drifting ahead of the average stock for months. The measurable advantage over any stock with the bracket is small
-and unconfirmed. Its gap-floor exit did not help and probably hurt, its revision gate is not earning the candidates
-it costs. Its downtrend results were weaker, but they come mostly from 2022 and cannot be told apart from zero.
+**Verdict.** The earnings-drift prompt made money on average (+1.26% (−0.38% to +2.83%) per trade, a range that includes
+zero), with better results in uptrend regimes, and held without a bracket its picks kept drifting ahead of the
+average stock for months (exploratory). The advantage over any stock with the bracket is small and unconfirmed. Its
+gap-floor exit did not help and probably hurt, and its revision gate is not earning the candidates it costs. Its downtrend results were weaker, but they come mostly from 2022 and cannot be told apart from zero.
 
 ## 5. The control: what the oversold prompt actually delivers
 
 The oversold prompt was run through the same machinery so that the new prompts can be compared with something you
 already trust.
 
-| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
+| How the pick is traded | Signals | Trades | Target first | Stop first | Sold by the prompt's exit rule | Sessions held (mean) | Mean per trade (95% range) | Compared with | Picks minus that (95% range) |
 | :-- | --: | --: | --: | --: | --: | --: | --: | :-- | --: |
 | Simple version: bought at the next open, +12% / −8% bracket | 35,492 | 16,973 | 43.3% | 56.2% |  | 11 | +0.39% (−2.11% to +4.58%) | any stock bought at the same open, same bracket | +0.10% (−0.22% to +0.70%) |
 | As written: bought only after five sessions without a new 20-session closing low | 35,492 | 10,228 | 46.1% | 52.5% |  | 18 | +1.22% (−1.25% to +4.10%) | any stock bought on the same entry day | −0.32% (−1.15% to +0.46%) |
@@ -828,9 +922,11 @@ already trust.
 * **Waiting for stabilisation, as the prompt requires, made no measurable difference to the average trade.** The
   same signals bought at the next open or after five sessions without a new low differed by
   −0.02% (−1.83% to +1.83%) per trade on the 10,227 trades the waiting rule takes (−0.19% on the simple version's
-  trades, section 6.1). It did cost the picks their lead over other stocks: bought at the next open they were
-  +0.43% (+0.05% to +0.84%) ahead of any stock bought that day, bought after the wait
-  −0.32% (−1.15% to +0.46%). While the screen waited, the market recovered without it.
+  trades, section 6.1). It did not help the picks against other stocks: on the signals the waiting rule eventually
+  buys, the next-open entry was +0.43% (+0.05% to +0.84%) ahead of any stock bought that day (p 0.017, not enough
+  for a panic screen, section 2), and the entry after the wait −0.32% (−1.15% to +0.46%). That set leaves out the signals whose
+  stock never stabilised, which is known only afterwards; bought at the next open, all signals were +0.10% ahead (table
+  above). While the screen waited, the market recovered without it.
 * **On all sessions, not only panic ones,** the picks made +0.42% per trade with an advantage of
   −0.04% (−0.27% to +0.24%). Per trade the panic sessions look no better than the rest, because the 2020 episode weighs so
   heavily. Counting each signal day once, the average pick made +1.66% on panic days, +0.61% in the quiet
@@ -861,9 +957,10 @@ already trust.
 | All sessions | 2,052 | 39,631 | 42.7% | +0.42% (−1.09% to +2.04%) | 42.1% / +0.46% | −0.04% (−0.27% to +0.24%) | 0.61 |
 
 The same exploratory look at S00's own rules. The "falling knife" exclusion (RSI below 15) removes trades that did
-somewhat worse than the ones kept (−0.53% against +0.10% relative to any stock). Their raw loss of
-3.48% per trade is mostly the 2020 crash, when any stock bought on the same days lost 2.95%, so this is
-one episode rather than a measured effect. The exclusion of stocks more than 25% below their 50-day average, which
+worse than the ones kept (−0.53% against +0.10% relative to any stock; difference
++0.63% (+0.24% to +3.29%), appendix D). Their raw loss of 3.48% per trade is mostly the 2020 crash, when any stock bought
+on the same days lost 2.95%, so the range rests on very few independent months: one episode rather than an
+established effect. The exclusion of stocks more than 25% below their 50-day average, which
 the prompt suspends when the S&P 500 itself closes more than 10% below its own 50-day average (its "systemic-panic
 switch"), removes trades that did no worse than the ones kept on the days it applies (+0.78% against
 +0.10% relative to any stock; the difference is not distinguishable from zero). On the days the switch let such
@@ -874,8 +971,9 @@ point).
 
 **What this means for the comparison.** The honest benchmark for the new prompts is not "an advantage over the
 market" but "what S00 does": make money when its regime is favourable, with no confirmed stock-picking advantage.
-By that benchmark S01, S02 and S04 are in the same class as the prompt you trust, and S03 falls short because of its
-regime and bracket.
+By that benchmark S01, S02 and S04 are in the same class as the prompt you trust: they made money when their regime
+was favourable, and so did a random liquid stock bought on the same days. Neither they nor S00 has shown that the
+particular stock picked matters. S03 falls short even of that, because of its regime and bracket.
 
 ## 6. What the prompts' rules add, across all five
 
@@ -984,7 +1082,7 @@ six months, the same 1,518 positions: +1.8% here, +2.1% there).
   market that rose, not from the exit rule.
 * **No bracket rescues the breakout screen in the calm uptrend.** Its average trade stays between
   −0.2% and +0.1% for every bracket tried, and held for six months it was
-  +2.4%, range −3.1% to +7.6%, which is not reliably above zero either. What does show is an advantage over other
+  +2.4%, range −3.1% to +7.6%, a range that includes zero. What does show is an advantage over other
   stocks that grows with the time held: +1.45% (+0.60% to +2.46%) after 63 sessions and
   +1.69% (+0.53% to +3.15%) after 126, and about the same against stocks of similar volatility. The
   breakout picks were better than the average stock bought on those days; the average stock bought on those days
@@ -1043,29 +1141,47 @@ Each prompt then ranks the passers with a weighted composite and writes its repo
 approximation of that composite was rebuilt from the inputs that exist in the data (the technical scorecard, five
 quality items, EV/EBITDA against its own history, Zacks Rank and estimate revisions, days to the next earnings date,
 momentum, and for S04 the size and age of the surprise); the analyst-target component, 10% to 20% of the weight, is
-missing. Buying only the first-ranked passer of each session did not beat buying one passer at random, and for S01
-and S02 the first-ranked stock did worse than the day's average passer:
+missing. Buying only the first-ranked passer of each session did not measurably beat buying one passer at random
+(for S00 and S03 it was ahead on the point estimate, within the noise), and for S01 and S02 the first-ranked stock did
+worse than the day's average passer:
 
-| Screen (own regime) | Passers per session (mean) | Top 1 by the prompt's ranking weights: edge over the universe | Same picks minus the average passer of the day | Top 1 by technical score: edge over the universe | Same picks minus the average passer of the day | 1 passer picked at random: edge over the universe |
-| :-- | --: | --: | --: | --: | --: | --: |
-| S00 oversold (control) | 177 | +0.65% (−1.53% to +2.12%) | +0.34% (−2.05% to +1.95%); p 0.35 | +1.12% (−0.28% to +2.22%) | +1.03% (−0.60% to +2.42%); p 0.093 | +0.57% (± 0.40 between draws) |
-| S01 early recovery | 83 | −0.36% (−2.61% to +1.06%) | −0.82% (−1.65% to −0.03%); p 0.98 | +0.76% (−0.96% to +1.87%) | +0.35% (−0.43% to +1.20%); p 0.17 | +0.37% (± 0.65 between draws) |
-| S02 pullback | 11 | −0.35% (−1.21% to +0.47%) | −0.85% (−1.48% to −0.27%); p > 0.99 | −0.36% (−1.03% to +0.35%) | −0.79% (−1.35% to −0.21%); p > 0.99 | +0.34% (± 0.17 between draws) |
-| S03 breakout | 75 | +0.74% (−0.34% to +1.92%) | +0.27% (−1.03% to +1.65%); p 0.34 | −0.67% (−1.50% to +0.18%) | −1.03% (−2.03% to −0.08%); p 0.98 | +0.25% (± 0.37 between draws) |
-| S04 earnings drift | 11 | −0.39% (−1.36% to +0.52%) | −0.52% (−1.26% to +0.26%); p 0.90 | −0.09% (−1.34% to +1.10%) | −0.02% (−0.79% to +0.80%); p 0.52 | +0.23% (± 0.41 between draws) |
+| Screen (own regime) | Sessions with a passer | Passers per such session (mean) | Mean per trade: prompt's ranking / technical score / at random | Top 1 by the prompt's ranking weights: edge over the universe | Same picks minus the average passer of the day | Top 1 by technical score: edge over the universe | Same picks minus the average passer of the day | 1 passer picked at random: edge over the universe |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| S00 oversold (control) | 201 | 177 | +2.26% / +2.36% / +1.97% | +0.65% (−1.53% to +2.12%) | +0.34% (−2.05% to +1.95%); p 0.35 | +1.12% (−0.28% to +2.22%) | +1.03% (−0.60% to +2.42%); p 0.093 | +0.57% (± 0.40 between draws) |
+| S01 early recovery | 221 | 83 | +0.86% / +2.07% / +1.79% | −0.36% (−2.61% to +1.06%) | −0.82% (−1.65% to −0.03%); p 0.98 | +0.76% (−0.96% to +1.87%) | +0.35% (−0.43% to +1.20%); p 0.17 | +0.37% (± 0.65 between draws) |
+| S02 pullback | 1,528 | 11 | +0.30% / +0.43% / +1.03% | −0.35% (−1.21% to +0.47%) | −0.85% (−1.48% to −0.27%); p > 0.99 | −0.36% (−1.03% to +0.35%) | −0.79% (−1.35% to −0.21%); p > 0.99 | +0.34% (± 0.17 between draws) |
+| S03 breakout | 796 | 75 | +0.71% / −0.76% / +0.10% | +0.74% (−0.34% to +1.92%) | +0.27% (−1.03% to +1.65%); p 0.34 | −0.67% (−1.50% to +0.18%) | −1.03% (−2.03% to −0.08%); p 0.98 | +0.25% (± 0.37 between draws) |
+| S04 earnings drift | 581 | 11 | +0.23% / +0.52% / +1.06% | −0.39% (−1.36% to +0.52%) | −0.52% (−1.26% to +0.26%); p 0.90 | −0.09% (−1.34% to +1.10%) | −0.02% (−0.79% to +0.80%); p 0.52 | +0.23% (± 0.41 between draws) |
 
 The first three by the same ranking:
 
-| Screen (own regime) | Passers per session (mean) | Top 3 by the prompt's ranking weights: edge over the universe | Same picks minus the average passer of the day | Top 3 by technical score: edge over the universe | Same picks minus the average passer of the day | 3 passers picked at random: edge over the universe |
-| :-- | --: | --: | --: | --: | --: | --: |
-| S00 oversold (control) | 177 | +0.30% (−0.56% to +1.18%) | +0.17% (−0.96% to +1.38%); p 0.34 | +0.09% (−1.11% to +0.81%) | −0.03% (−1.45% to +0.90%); p 0.48 | +0.55% (± 0.32 between draws) |
-| S01 early recovery | 83 | +0.95% (−1.32% to +2.32%) | +0.36% (−0.32% to +0.93%); p 0.11 | +0.60% (−0.67% to +1.71%) | +0.12% (−0.44% to +1.07%); p 0.31 | +0.37% (± 0.36 between draws) |
-| S02 pullback | 11 | +0.22% (−0.40% to +0.90%) | −0.17% (−0.44% to +0.10%); p 0.89 | +0.03% (−0.55% to +0.65%) | −0.43% (−0.72% to −0.12%); p 0.99 | +0.35% (± 0.13 between draws) |
-| S03 breakout | 75 | +0.53% (−0.17% to +1.40%) | +0.24% (−0.57% to +1.19%); p 0.28 | +0.06% (−0.77% to +0.90%) | −0.26% (−1.00% to +0.48%); p 0.75 | +0.25% (± 0.23 between draws) |
-| S04 earnings drift | 11 | −0.20% (−1.11% to +0.65%) | −0.40% (−1.04% to +0.24%); p 0.90 | −0.10% (−0.95% to +0.72%) | −0.22% (−0.69% to +0.27%); p 0.82 | +0.29% (± 0.24 between draws) |
+| Screen (own regime) | Sessions with a passer | Passers per such session (mean) | Mean per trade: prompt's ranking / technical score / at random | Top 3 by the prompt's ranking weights: edge over the universe | Same picks minus the average passer of the day | Top 3 by technical score: edge over the universe | Same picks minus the average passer of the day | 3 passers picked at random: edge over the universe |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| S00 oversold (control) | 201 | 177 | +1.38% / +1.16% / +1.85% | +0.30% (−0.56% to +1.18%) | +0.17% (−0.96% to +1.38%); p 0.34 | +0.09% (−1.11% to +0.81%) | −0.03% (−1.45% to +0.90%); p 0.48 | +0.55% (± 0.32 between draws) |
+| S01 early recovery | 221 | 83 | +1.94% / +1.90% / +1.74% | +0.95% (−1.32% to +2.32%) | +0.36% (−0.32% to +0.93%); p 0.11 | +0.60% (−0.67% to +1.71%) | +0.12% (−0.44% to +1.07%); p 0.31 | +0.37% (± 0.36 between draws) |
+| S02 pullback | 1,528 | 11 | +0.95% / +0.80% / +1.14% | +0.22% (−0.40% to +0.90%) | −0.17% (−0.44% to +0.10%); p 0.89 | +0.03% (−0.55% to +0.65%) | −0.43% (−0.72% to −0.12%); p 0.99 | +0.35% (± 0.13 between draws) |
+| S03 breakout | 796 | 75 | +0.46% / −0.13% / +0.10% | +0.53% (−0.17% to +1.40%) | +0.24% (−0.57% to +1.19%); p 0.28 | +0.06% (−0.77% to +0.90%) | −0.26% (−1.00% to +0.48%); p 0.75 | +0.25% (± 0.23 between draws) |
+| S04 earnings drift | 581 | 11 | +0.52% / +0.60% / +1.13% | −0.20% (−1.11% to +0.65%) | −0.40% (−1.04% to +0.24%); p 0.90 | −0.10% (−0.95% to +0.72%) | −0.22% (−0.69% to +0.27%); p 0.82 | +0.29% (± 0.24 between draws) |
 
-These rows rest on a few hundred trades each. They say that the rebuilt part of the ranking does not find the best
+These rows rest on 133 to 1,585 trades each. They say that the rebuilt part of the ranking does not find the best
 of the passers; they cannot say what the missing analyst-target component or the model's own judgment would add.
+
+The closest emulation of the stock a complete prompt writes up is the first-ranked name among the passers that also
+clear the rebuilt fundamental gates (a value that cannot be rebuilt counts as a pass). Only sessions with at least
+one such name count, so these rows hold 81 to 218 trades each:
+
+| Screen (own regime) | Sessions with a passer | Passers per such session (mean) | Mean per trade: prompt's ranking / technical score / at random | Top 1 by the prompt's ranking weights: edge over the universe | Same picks minus the average passer of the day | Top 1 by technical score: edge over the universe | Same picks minus the average passer of the day | 1 passer picked at random: edge over the universe |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| S00 oversold (control) | 172 | 14 | +2.21% / +1.65% / +1.66% | +0.98% (−1.81% to +3.26%) | +0.64% (−0.69% to +2.36%); p 0.14 | +0.46% (−2.04% to +2.18%) | +0.10% (−0.94% to +1.56%); p 0.42 | +0.48% (± 0.51 between draws) |
+| S01 early recovery | 180 | 6 | −0.42% / +1.55% / +1.91% | −1.38% (−2.90% to +0.95%) | −2.42% (−3.99% to −0.03%); p 0.98 | +0.72% (−1.18% to +2.57%) | −0.46% (−2.36% to +1.94%); p 0.72 | +0.82% (± 0.57 between draws) |
+| S02 pullback | 570 | 2 | −0.64% / −0.68% / −0.12% | −1.95% (−3.15% to −0.83%) | −0.64% (−1.42% to +0.15%); p 0.95 | −1.90% (−3.20% to −0.76%) | −0.65% (−1.45% to +0.12%); p 0.95 | −1.48% (± 0.26 between draws) |
+| S03 breakout | 708 | 3 | −0.03% / +0.32% / +0.43% | −0.22% (−1.38% to +1.10%) | −0.22% (−1.09% to +0.76%); p 0.69 | +0.06% (−1.11% to +1.25%) | +0.21% (−0.67% to +1.07%); p 0.32 | +0.39% (± 0.26 between draws) |
+| S04 earnings drift | 229 | 2 | +2.19% / +2.60% / +2.31% | +1.46% (−0.27% to +3.32%) | −0.80% (−1.56% to +0.01%); p 0.97 | +1.84% (−0.09% to +3.89%) | −0.51% (−1.20% to +0.22%); p 0.91 | +1.70% (± 0.38 between draws) |
+
+In S02 most of the shortfall comes from the gates themselves: a full passer picked at random trailed any stock by
+1.5 points (section 6.4). In S01 it comes from the ranking: a full passer picked at random was ahead of any
+stock, the first-ranked one behind. S04's first-ranked full passer made +2.19% per trade over 81 trades, but a
+full passer picked at random did at least as well (+2.31%).
 
 ### 6.4 The funnel and the "Soft Pass" fallback
 
@@ -1094,7 +1210,7 @@ Two consequences:
 | Screen (own regime) | Stocks traded | Trades | Target hit | Mean per trade | Selection edge (95% range) | p |
 | :-- | :-- | --: | --: | --: | --: | --: |
 | S00 oversold (control) | technical module only | 16,973 | 43.3% | +0.39% | +0.10% (−0.22% to +0.70%) | 0.29 |
-|  | technical + modelled Tier 1 (unknown = fail) | 1,009 | 42.4% | +0.02% | +0.17% (−0.82% to +1.04%) | 0.31 |
+|  | technical + modelled Tier 1 (unknown = fail) | 1,009 | 42.4% | +0.02% | +0.17% |  |
 |  | technical + modelled Tier 1 (unknown = pass) | 1,252 | 43.2% | +0.23% | +0.33% (−0.49% to +1.26%) | 0.17 |
 | S01 early recovery | technical module only | 5,225 | 49.9% | +2.05% | +0.29% (−0.69% to +1.08%) | 0.24 |
 |  | technical + modelled Tier 1 (unknown = fail) | 276 | 41.3% | +0.11% | −0.83% (−2.54% to +1.63%) | 0.76 |
@@ -1109,8 +1225,9 @@ Two consequences:
 |  | technical + modelled Tier 1 (unknown = fail) | 96 | 58.3% | +3.76% | +2.91% (+1.42% to +4.38%) | < 0.001 |
 |  | technical + modelled Tier 1 (unknown = pass) | 124 | 52.4% | +2.52% | +1.75% (+0.27% to +3.16%) | 0.008 |
 
-  Better for S04 and perhaps S03, worse for S02, no different for S00 and S01. Every one of these rows rests on a
-  few hundred trades or fewer.
+  The full passers' edge over any stock has a range above zero in S04 and below zero in S02. In S03 and S00 they did
+  somewhat better than the technical module alone and in S01 somewhat worse, none of these three confirmed. The rows
+  rest on 96 to 1,252 trades each.
 
 ### 6.5 The fundamental rules one at a time
 
@@ -1152,7 +1269,10 @@ If the bracket is dropped and each pick is simply held, the picture changes for 
 |  | 6 months | 1,518 | +10.2% | 60% | +8.1% | +2.1% (+0.6% to +3.6%) | 0.003 | +1.7% (+0.2% to +3.4%) | +1.7% (−2.0% to +5.4%) | +172% / +165% | +0.3% / −1.8% |
 
 Positions here are one per stock for the whole holding period; at three and six months there are fewer of them than
-bracket trades. The last two columns compare like with like. A few very large winners lift any set of stocks, so
+bracket trades. Returns in this table, like the "Held 126 sessions" column in section 3, are before the 0.10%
+round-trip cost; the exit study in section 6.2 and appendix E deducts it, which is why the same 1,518 S04 positions
+show +10.1% there and +10.2% here. Against the index, which bears no cost, the net figures are 0.1 point lower
+than shown. The last two columns compare like with like. A few very large winners lift any set of stocks, so
 the best 1% of the picks and the other 99% are each set against the same statistic for random stocks bought on the
 same days (200 random draws): the average edge over any stock of the best 1%, and of the other 99%.
 
@@ -1265,7 +1385,7 @@ behave like about two independent months, so no range is given, and these two ro
 
 In absolute terms S01 and S02 did better in their own regimes than outside them and S04 better in earnings season,
 none by a confirmed margin. S03 is the exception: its advantage over any stock is in its own regime, and its absolute
-results are better outside it.
+results are better outside it taken together (though not in the quiet downtrend, section 4.3).
 
 **The four new prompts taken together** (their signals resampled jointly):
 
@@ -1293,6 +1413,11 @@ planned tests of the new prompts). The conclusions do not change:
 | S03 breakout | 9,932 / 9,469 | 37.1% / 36.5% | −0.09% / −0.34% | +0.32% / +0.42% | 0.070 / 0.029 |
 | S04 earnings drift | 1,730 / 1,732 | 46.4% / 45.8% | +1.26% / +1.14% | +0.28% / +0.40% | 0.15 / 0.068 |
 
+Special and liquidating distributions are included only where the vendor's dividend table records them. At least one
+is missing: a large cash distribution in January 2026 shows up as a 85% loss in one S03 trade (the worst trade of
+all five screens) and in the baseline trades open in that stock on that day. It is one trade of 9,932 and moves no
+reported figure by as much as 0.01 point.
+
 **Other checks**, all in appendix A: counting every signal day instead of one position per stock; a five-session
 cooling-off after a stop; signals from October 2019 only, the period for which stocks that were later delisted are
 fully represented; costs of 0.30% instead of 0.10%; resolving same-day stop-and-target bars in favour of the
@@ -1303,6 +1428,14 @@ volatility, S03's edge rises to +0.47% (−0.01% to +0.93%) (p 0.028), the neare
 confirming an advantage, but it is one check among many and its range still includes zero. The control's average
 trade turns slightly negative for signals from October 2019 (−0.28%) and under the other reading of the regime
 table (−0.36%).
+
+**The years before the main window.** The years 2014 to February 2018 give a check outside the main window, though
+only for stocks still listed around 2020, which flatters picks and universe alike; S04 cannot be run before 2020.
+There the selection edges were −0.27% (S00), −0.26% (S01), +0.08% (S02) and +0.26% (S03), none
+confirmed: the ranges of S02 and S03 include zero, and S00 and S01 rest on too few independent months for a range
+(appendix A). Held six months, the breakout picks were +0.5% (−0.9% to +2.0%) ahead of any stock there,
+against +1.8% in the main window, so the drift behind recommendation 5 in section 1 was weaker there and not
+confirmed.
 
 **Engine checks.** The simulator, the indicators and each screen were re-implemented independently and compared
 trade by trade; the differences found were fixed before the final run (details in `METHODOLOGY.md`, section 9).
@@ -1352,13 +1485,13 @@ group they are ordered by how much they are likely to matter.
      changed 206 times in 2,052 sessions and 16 of the 27 panic stretches lasted one or two
      sessions, so the same prompt run on consecutive days can switch itself on and off. A rule such as "a new
      regime counts after three consecutive closes" would fix this; it was not tested here.
-   * **[measured]** The prompts tell the model to run the screen even when it is off-regime and only to note the
-     mismatch. For S01 that should become "no trade": in the uptrend regimes its picks lost 0.19% per trade and
+   * **[text, exploratory]** The prompts tell the model to run the screen even when it is off-regime and only to
+     note the mismatch. For S01 that should become "no trade": in the uptrend regimes its picks lost 0.19% per trade and
      trailed any stock by 0.39 points (range 0.06 to 0.68).
    * **[exploratory]** Four of the five screens had their worst or second-worst regime in the calm uptrend (R4).
      The exception is S04, whose picks lost money in the two downtrend regimes instead. Sections 9.5 and 9.6 take
      this up for S04 and S00.
-2. **Decide whether the hard gates are gates.** **[measured, text]** With the fundamental hard gates
+2. **Decide whether the hard gates are gates.** **[measured, text; exploratory for S01 and S04]** With the fundamental hard gates
    that can be rebuilt, nothing passes on 65% of sessions for S02, 69% for S04 and 11% to 25% for the others;
    the gates that could not be rebuilt would raise these shares. The prompts already call an empty table
    information and keep the closest misses as a watchlist, but they then write the full Stage 2 report, with an
@@ -1370,17 +1503,20 @@ group they are ordered by how much they are likely to matter.
      technical module alone
      (+1.75% against +0.28% relative to any stock, on 124 trades);
    * (b) keep as hard gates only the ones meant to exclude distress (free cash flow, leverage) and turn the growth
-     and valuation gates into scored items, so that the table is rarely empty. This suits S01 and S02, where the
-     stocks that passed everything did worse (−0.38% and −1.51% against +0.29% and +0.33%). S00 and
-     S03 lie in between: their full passers did somewhat better, without a confirmed difference.
+     and valuation gates into scored items, so that the table is rarely empty. This suits S02, where the stocks that
+     passed everything did worse (−1.51%, range −2.72% to −0.46%, against +0.33%), and costs nothing in S01, where
+     they did no better (−0.38%, range −1.80% to +1.27%, against +0.29%). S00 and S03 lie in between: their
+     full passers did somewhat better, without a confirmed difference.
 
-   The back-test found no hard gate that went with better results in all five screens (section 6.5), so the gates
-   can be argued for as risk control but not as a source of return.
-3. **Do not rank with the technical scorecards as they stand.** **[exploratory]** No scorecard total and almost no
-   single item went with better results, and the first-ranked passer was no better than a random one (section 6.3).
-   Either present the passers unranked, or rebuild the ranking around the two inputs that pointed the same way in
-   every screen: an FY1 consensus that has been revised up, and a positive three-year price return. Drop items that
-   nearly every pick receives.
+   No single hard gate went with better results in all five screens (section 6.5), and only in S04 did the stocks
+   that passed every rebuilt gate do measurably better, on few trades; so the gates are better argued for as risk
+   control than as a source of return.
+3. **Do not let the scorecards or the weighted ranking choose the stock.** **[exploratory]** No scorecard total and
+   almost no single item went with better results. The first-ranked passer of the rebuilt weighted ranking was not
+   measurably better than a random one, and in S01, S02 and S04 it trailed the day's average passer, clearly so only
+   in S02 (section 6.3). Present the passers unranked and buy all of them or a random choice. A ranking rebuilt
+   around the two inputs that pointed the same way in every screen (an FY1 consensus revised up, a positive
+   three-year price return; section 6.5) would need testing before use. Drop items that nearly every pick receives.
 4. **Say how the stop is executed.** **[text]** The prompts do not say whether −8% is an intraday level or a closing
    one, nor what happens when a stock opens below it. On a closing basis the result was slightly better in all five
    screens (+0.13% to +0.28% per trade), never by a confirmed margin. Either is defensible; it has to be stated.
@@ -1391,7 +1527,7 @@ group they are ordered by how much they are likely to matter.
    modules in `screenbt/scenarios/` compute each pass list from daily bars; a script of that kind, fed with current
    prices, can hand the model the day's candidates and leave it the fundamental and qualitative work it is suited
    to.
-6. **Keep a log.** For every live run, record the date, the regime, the pick, the entry, and what an equal-weighted
+6. **Keep a log.** **[text]** For every live run, record the date, the regime, the pick, the entry, and what an equal-weighted
    basket of large caps did from the same open. That is the only way to measure the part this back-test cannot see:
    what the model itself adds or subtracts.
 7. **Say what a gate that cannot be evaluated means.** **[text, measured]** Apart from the leverage gate (a
@@ -1414,8 +1550,9 @@ group they are ordered by how much they are likely to matter.
    * the Stage 2 pair "worst case down at most 8% (10% in S03), base case up at least 15%" passes only when the
      downside value is at least 80% of the base value, and how the model writes the downside scenario decides
      that. Tie the downside scenario to stated inputs, or let the stop, not the valuation model, limit the loss;
-   * the six-month horizon is nominal: under the bracket fewer than 5% of trades reach it, and the
-     average trade lasts 11 to 38 sessions. Say so, so that the report is not written as a six-month thesis;
+   * the six-month horizon is nominal: under the bracket fewer than 5% of trades reach it. The average
+     trade lasts 11 to 38 sessions and the median one 4 to 26; more than half of the oversold
+     trades end within five sessions. Say so, so that the report is not written as a six-month thesis;
    * the exclusion for withdrawn full-year guidance applies in every regime, including the panic regime in which
      many companies withdraw guidance at once; say whether it is meant for company-specific withdrawals;
    * a stock that looks cheap but fails the distress gates is to be excluded "unless exceptional justification",
@@ -1427,10 +1564,12 @@ group they are ordered by how much they are likely to matter.
 
 ### 9.2 S01 Early-Stage Recovery
 
-1. **Use it on panic sessions only.** **[measured]** Results in R2 were lower (+1.36% per trade) and in the weeks
-   after a panic, once the panic reading has gone, close to nothing (+0.12%): +1.56% while the index was still
-   below its 200-day average, −2.84% once it was back above, where the prompt's own table already
-   marks the screen off-regime.
+1. **Keep it to its own regimes, and expect most from panic sessions.** **[exploratory]** Per trade the picks made
+   +2.05% in R1 and +1.36% in R2, ahead of any stock in both (0.29 and 0.19 points), neither difference
+   confirmed. In the weeks after a panic they made +1.56% while the index was still below its 200-day average
+   and lost 2.84% once it was back above, where the prompt's own table already marks the screen off-regime.
+   Trading R1 only gives a higher average per trade but fewer trades (5,225 against 6,745 in R2); the data do not
+   say which is better.
 2. **Buy at the next open; make the limit order optional and say what happens when it does not fill.**
    **[measured]** The limit would have filled on 51% of the trades, and the ones it missed were the stronger half
    (+2.96% against +1.18% when both are bought at the open). **[text]** The entry rule gives no order validity and no
@@ -1443,10 +1582,11 @@ group they are ordered by how much they are likely to matter.
    did worse than the ones kept (−1.00% against +0.29% relative to any stock; the difference is not
    confirmed). The relapse guard made no difference, and the stock-days that only the carry-over rule removes gave
    3 trades in eight years, too few to judge.
-5. **Treat it as a bracket trade, not a holding.** **[exploratory]** On the same entries the bracket's edge over
-   any stock was +0.29% per trade, while holding the picks six months left them 2.3 points behind any stock
-   (range −7.1 to +0.3). Both trailed the index: by 0.8 points per bracket trade, and by
-   3.2 points over six months.
+5. **Treat it as a bracket trade, not a holding.** **[exploratory]** On the bracket's own 5,225 entries the edge over
+   any stock was +0.29% per trade; the same entries held six months (a stock bought again counted again) ended
+   2.3 points behind any stock (range −7.1 to +0.3) and 3.2 points behind the index (with one
+   position per stock, section 6.6: 2.6 and 3.7 points). The bracket trades also trailed the index
+   over their own holding days, by 0.8 points per trade.
 
 ### 9.3 S02 Pullback in an Uptrend
 
@@ -1466,8 +1606,8 @@ group they are ordered by how much they are likely to matter.
    (−1.09% and −0.74% relative to any stock).
 6. **Loosen the fundamental hard gates for this prompt first.** **[measured]** They empty the screen on about two
    sessions in three, and the 139 to 197 trades that passed everything did worse than the rest, not better.
-7. **Expect more from the nervous uptrend than from the calm one.** **[measured]** +2.24% per trade in R3 against
-   +0.39% in R4, the same split as for any stock.
+7. **Expect more from the nervous uptrend than from the calm one.** **[exploratory]** +2.24% per trade in R3 against
+   +0.39% in R4, the same split as for any stock, though for any stock most of that gap came before 2023.
 8. **Fix two definitions.** **[text]** Write the relative-strength test as the stock's close over its close six
    months earlier, divided by the same ratio for the index (the reading used here); read as a ratio of the two
    returns, as the wording allows, it gives the opposite answer whenever the index fell over six months, which was
@@ -1480,13 +1620,17 @@ group they are ordered by how much they are likely to matter.
    and over eight years it broke even: negative in every year from 2018 to 2022, positive from 2023 on. No bracket
    that was tried changed this (section 6.2).
 2. **If you keep it, test a version that lets winners run.** **[exploratory]** Held for six months the picks beat
-   the average stock by 1.8 points (range 0.6 to 3.3). That advantage is broad, not a few outliers (section 6.6),
+   the average stock by 1.8 points (range 0.6 to 3.3). In absolute terms they made +2.4% per six-month
+   position (range −3.1% to +7.6%) and trailed the S&P 500 over the same months by 2.2 points (range
+   −5.1 to +1.5): the average stock they beat did poorly on these calm-uptrend days. In the years 2014 to
+   February 2018 (survivors only) the held advantage was +0.5% (−0.9% to +2.0%), not confirmed (section 7). That advantage is broad, not a few outliers (section 6.6),
    and the +15% / −10% bracket gives most of it up through its stop as well as its target: in the exit study, which
    sets each rule against random stocks under the same rule, the picks' advantage shrinks from +1.69% held to
    +0.24% per trade with the bracket. The price of holding is drawdown: 43% of those positions were down 20% or more at some
    point. This needs a forward test at small size before it is trusted.
 3. **Prefer plain new 52-week highs; drop the base breakouts below the 52-week high.** **[exploratory]** The small
-   advantage sat in continuation highs (+0.60%); base breakouts below the 52-week high showed
+   advantage sat in new highs made within days of the previous one (+0.60%; continuation highs as a whole
+   +0.43%); base breakouts below the 52-week high showed
    −0.40%.
 4. **Define the base, the breakout day and the retest.** **[text]** The prompt equates the pivot with the base
    high, but it does not say how a base is delimited, what the pivot is for a plain new 52-week high, or which of
@@ -1508,8 +1652,9 @@ group they are ordered by how much they are likely to matter.
    consensus snapshot.
 3. **Consider leaving out the downtrend regimes.** **[exploratory]** The picks made
    +1.84% and +1.10% per trade in R3 and R4 and lost 0.89% and 0.52% in R1 and R2. The downtrend
-   sample is small (519 trades, most of them in 2022) and its ranges include zero, so this is a precaution,
-   not a measured gain.
+   sample is small (519 trades, most of them in 2022): the panic-session range includes zero, and the
+   quiet-downtrend result rests on too few independent months for a range. So this is a precaution, not a measured
+   gain.
 4. **Reconsider the "exhausted reaction" exclusion.** **[exploratory]** The trades it removes did no worse
    (+0.60% against +0.28%).
 5. **Test a longer holding period, or no target.** **[exploratory]** The picks' advantage over random stocks grew
@@ -1552,19 +1697,37 @@ You did not ask for changes to this one. Three observations from the control run
    index itself is more than 10%
    below its 50-day average, the stocks let back in only by that exception did somewhat worse than the other picks,
    −0.15% against +0.23% relative to any stock, without a confirmed difference), and waiting for stabilisation before entry made no difference
-   to the average trade (−0.02%, range −1.83% to +1.83%) while it cost the picks their lead over stocks bought the same day.
+   to the average trade (−0.02%, range −1.83% to +1.83%); after the wait the picks were no longer ahead of other
+   stocks bought on the later entry day (section 5).
 
 ### 9.7 Where this leaves the four prompts
 
 | Prompt | Use it now? | In what form |
 | :-- | :-- | :-- |
-| S01 Early-Stage Recovery | On panic sessions, as a second way to buy the regime the oversold prompt buys | Next open, +12% / −8%; no trades off-regime; growth and valuation gates as scored items |
-| S02 Pullback in an Uptrend | Yes, with the most support of the four | Next open, +12% / −8%; without the moving-average exit and the turn-signal wait; growth and valuation gates as scored items |
-| S03 Momentum Breakout | Not as written | Needs a redesign of the exit and a forward test |
-| S04 Earnings-Surprise Drift | Yes, preferably in uptrend regimes | Next open, +12% / −8% or wider; without the gap-floor exit; keep the fundamental gates and accept "no trade" |
+| S01 Early-Stage Recovery | Only at small size, in its own regimes (panic sessions and, with a lower average, the quiet downtrend), as a second way to buy the regime the oversold prompt buys; its average trade (+2.05%, range −1.16% to +5.28%) cannot be told from zero | Next open, +12% / −8%; no trades off-regime; growth and valuation gates as scored items; buy every passer or a random choice among them, not the first-ranked |
+| S02 Pullback in an Uptrend | Yes, with the most support of the four | Next open, +12% / −8%; without the moving-average exit and the turn-signal wait; growth and valuation gates as scored items; buy every passer or a random choice among them, not the first-ranked |
+| S03 Momentum Breakout | Not yet, neither as written nor in the simple form | Needs a redesign of the exit and a forward test at small size |
+| S04 Earnings-Surprise Drift | Only at small size, as a forward test, preferably in uptrend regimes; its average trade (+1.26%, range −0.38% to +2.83%) cannot be told from zero, nor can that of any stock bought in the same weeks, and the gated form recommended here did better, but on only 96 to 124 trades | Next open, +12% / −8% or wider; without the gap-floor exit; keep the fundamental gates and accept "no trade"; buy every passer or a random choice among them, not the first-ranked |
 
 "Use" here means "expect results in line with the regime, as with the oversold prompt", not "expect to beat the
-market": none of the five screens has shown that.
+market or an index fund". Only S02's average trade has a range above zero; S01's and S04's do not. In this sample the
+bracket trades of every screen, as tested, made less than holding the S&P 500 over the same days, by
+0.2 to 0.9 points per trade.
+
+These answers describe buying every stock that passes. The prompts write their report on the first-ranked stock. As
+far as their ranking could be rebuilt (without the analyst targets), that stock trailed the day's average passer in
+S01, S02 and S04, by 0.82, 0.85 and 0.52 points; only S02's range is clearly below zero (exploratory,
+section 6.3). With S04's fundamental gates kept, the first-ranked full passer still beat any stock
+(+1.46%, range −0.27% to +3.32%) but trailed the average full passer
+(−0.80%, range −1.56% to +0.01%). A passer drawn at random kept the passers' edge over any
+stock, but with one stock a session every session counts once, so its average trade is lower than the per-trade
+averages of section 1: about +1.0% in S02 and +1.1% in S04 (against +1.58% and +1.26%), and +1.8% in S01. Expect
+that from one pick a session.
+
+Expect losing stretches. S02's picks lost 4.4% per trade in 2022 (109 trades, 19% reaching the target) and
+0.6% in 2023. S04's lost 2.3% in 2022 and 1.1% in its 2026 signals. S01's lost 3.1% and 1.0% per
+trade in the first two panic episodes of 2022 (appendix B). No portfolio drawdown was computed, because the test
+buys every passer without position sizing.
 
 ## Appendix A. Sensitivity checks by screen
 
@@ -1576,15 +1739,15 @@ market": none of the five screens has shown that.
 | Trade counting | Every signal day (no one-position-per-stock rule) | 35,481 | 47.2% | +1.20% | +0.22% (−0.10% to +0.74%) | 0.089 |
 |  | No new position in a stock for 5 sessions after a stop | 10,927 | 46.5% | +1.15% | +0.17% (−0.23% to +0.63%) | 0.19 |
 |  | First signal of each stock in each regime episode | 9,112 | 47.4% | +1.31% | +0.34% (−0.19% to +0.77%) | 0.080 |
-| Regime reading | Regime: a flat 200-day slope overrides R1 / R2 (alternative reading of the R3 row) | 13,984 | 39.9% | −0.36% | −0.01% (−0.27% to +0.67%) | 0.49 |
+| Regime reading | Regime: a flat 200-day slope overrides R1 / R2 (alternative reading of the R3 row) | 13,984 | 39.9% | −0.36% | −0.01% |  |
 |  | Regime = an R1 session among the last 30 sessions | 18,661 | 43.0% | +0.36% | +0.14% (−0.18% to +0.67%) | 0.21 |
 |  | Regime = R1 among the last 30 sessions but not today | 3,435 | 38.5% | −0.44% | +0.27% (−0.49% to +0.89%) | 0.23 |
 |  | After a panic, split: index still below its 200-day MA (R2) | 2,207 | 41.2% | +0.16% | +0.14% (−0.93% to +0.93%) | 0.37 |
 |  | After a panic, split: index back above its 200-day MA (R3 or R4) | 1,228 | 33.6% | −1.52% | +0.50% (−0.23% to +1.28%) | 0.11 |
-|  | After a panic, split: back above, and below it again within the next 30 sessions (known only afterwards) | 708 | 19.6% | −4.49% | +0.48% (−0.42% to +2.13%) | 0.16 |
-|  | After a panic, split: back above, and still above it for the next 30 sessions (known only afterwards) | 520 | 52.5% | +2.52% | +0.54% (−0.42% to +1.02%) | 0.082 |
-| Window | Signals from 2019-10 only (names delisted later are fully represented) | 15,142 | 40.1% | −0.28% | +0.05% (−0.30% to +0.75%) | 0.39 |
-|  | Extended window 2014-01..2018-02 (survivors only) | 2,903 | 55.3% | +3.09% | −0.27% (−0.96% to +0.51%) | 0.72 |
+|  | After a panic, split: back above, and below it again within the next 30 sessions (known only afterwards) | 708 | 19.6% | −4.49% | +0.48% |  |
+|  | After a panic, split: back above, and still above it for the next 30 sessions (known only afterwards) | 520 | 52.5% | +2.52% | +0.54% |  |
+| Window | Signals from 2019-10 only (names delisted later are fully represented) | 15,142 | 40.1% | −0.28% | +0.05% |  |
+|  | Extended window 2014-01..2018-02 (survivors only) | 2,903 | 55.3% | +3.09% | −0.27% |  |
 |  | Leave one year out: lowest (without 2022) | 12,379 | 41.5% | −0.06% | +0.01% |  |
 |  | Leave one year out: highest (without 2020) | 9,585 | 56.1% | +3.22% | +0.42% |  |
 | Simulator | Stop and target inside one bar counted as target, baseline too (0.78% of trades) | 16,973 |  | +0.55% | +0.16% (−0.12% to +0.71%) | 0.15 |
@@ -1607,10 +1770,10 @@ market": none of the five screens has shown that.
 |  | Regime = R1 among the last 30 sessions but not today | 8,290 | 40.2% | +0.12% | −0.17% (−0.83% to +0.44%) | 0.70 |
 |  | After a panic, split: index still below its 200-day MA (R2) | 5,575 | 47.1% | +1.56% | +0.25% (−0.43% to +1.02%) | 0.21 |
 |  | After a panic, split: index back above its 200-day MA (R3 or R4) | 2,715 | 25.9% | −2.84% | −1.05% (−1.59% to −0.44%) | > 0.99 |
-|  | After a panic, split: back above, and below it again within the next 30 sessions (known only afterwards) | 1,364 | 13.8% | −5.47% | −1.20% (−1.76% to +0.13%) | 0.97 |
-|  | After a panic, split: back above, and still above it for the next 30 sessions (known only afterwards) | 1,351 | 38.2% | −0.20% | −0.90% (−1.47% to −0.25%) | 0.98 |
+|  | After a panic, split: back above, and below it again within the next 30 sessions (known only afterwards) | 1,364 | 13.8% | −5.47% | −1.20% |  |
+|  | After a panic, split: back above, and still above it for the next 30 sessions (known only afterwards) | 1,351 | 38.2% | −0.20% | −0.90% |  |
 | Window | Signals from 2019-10 only (names delisted later are fully represented) | 5,074 | 49.4% | +1.94% | +0.35% (−0.63% to +1.19%) | 0.20 |
-|  | Extended window 2014-01..2018-02 (survivors only) | 661 | 67.6% | +5.60% | −0.26% (−3.08% to +0.97%) | 0.68 |
+|  | Extended window 2014-01..2018-02 (survivors only) | 661 | 67.6% | +5.60% | −0.26% |  |
 |  | Leave one year out: lowest (without 2025) | 4,286 | 46.0% | +1.18% | +0.14% |  |
 |  | Leave one year out: highest (without 2022) | 1,944 | 63.1% | +4.92% | +0.76% |  |
 | Simulator | Stop and target inside one bar counted as target, baseline too (0.00% of trades) | 5,225 |  | +2.05% | +0.29% (−0.70% to +1.06%) | 0.25 |

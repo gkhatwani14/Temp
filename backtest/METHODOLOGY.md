@@ -67,7 +67,10 @@ today's company. The two are reconciled security by security:
 * on liquid bars the two sources differ by more than 1 % on about 0.1 % of closes.
 
 All indicators and all simulated trades use prices adjusted for splits and with cash distributions
-reinvested (total return). Charting packages usually show split-adjusted prices without dividends, so a
+reinvested (total return). Special and liquidating distributions enter only where the vendor's dividend table
+records them. At least one is missing: a large cash distribution in January 2026 appears as a fall of about
+84 % in one stock, which one S03 trade (the worst trade of all five screens) and the baseline trades open in
+that stock on that day carry; it moves no reported average by as much as 0.01 point. Charting packages usually show split-adjusted prices without dividends, so a
 moving average or RSI here can differ slightly from the one on a chart; `results/tables_price_only/` repeats
 the whole analysis on price-only data.
 
@@ -107,7 +110,8 @@ qualify per session in the main window (median about 1,950).
 The main window runs from 2018-03-01 to 2026-05-05, which leaves 148 sessions of data after the last signal:
 room for the longest entry wait (up to 21 sessions) and a full six-month (126-session) trade. S04 starts on 2020-02-01 because the earnings calendar does. Before 2018-02-26 the
 price source holds only names that were still alive around 2020, so the earlier years (2014 to 2018) are
-shown as a survivor-only sensitivity and are not part of any headline number. A residual survivorship
+shown as a survivor-only sensitivity (the "extended window" rows of the sensitivity tables, and the
+`PRIMARY_EXT` rows of `forward_returns.csv` for the held picks) and are not part of any headline number. A residual survivorship
 effect remains in the first year and a half of the main window (names that delisted soon after the vendor
 started collecting are under-represented); the row "signals from 2019-10 only" in the sensitivity tables
 repeats every headline without that period.
@@ -181,6 +185,11 @@ scorecard total is therefore 5 for S00, S01 and S04.
   (the entry session counts as the first) is sold at that close;
 * a stock that stops trading while held is sold at its last close;
 * 10 basis points are deducted from every round trip.
+
+The stop is therefore not a floor under the loss: a stock that opens below its stop from the second session
+on is sold at that open. `trade_detail.csv` gives, for the pre-specified test of each screen, the share of
+stop-outs that happened this way and their mean return, the 1st percentile and the worst trade, and the mean,
+median and upper quartile of the holding period.
 
 One position per stock: a new signal in a stock is ignored while its previous trade is open; the as-written
 arms of S03 and S04 also take at most one trade per breakout or per earnings event. The sensitivity tables
@@ -323,10 +332,11 @@ nominal 8 ÷ 20.
 
 ## 9. Verification
 
-* 67 unit tests (`tests/`) cover the indicators, the simulator conventions, look-ahead for S00 to S03 (a
+* 70 unit tests (`tests/`) cover the indicators, the simulator conventions, look-ahead for S00 to S03 (a
   signal on day t does not change when later data changes), the S00 to S03 modules on constructed cases, the
   statistics (including the small-group rule), the trade-counting rules, the exit-rule study, the best-1 %
-  comparison and the counting of regime runs. The S04 module and the timing of its earnings events have no
+  comparison, the counting of regime runs, and the report's number formats, its rule for hiding ranges that
+  rest on too few months and its build checks. The S04 module and the timing of its earnings events have no
   unit test.
 * Each scenario module, the simulator, the regime table, the baseline and the statistics were re-derived
   from the prompt text and the raw data by independent reviewers who did not see the engine's code path

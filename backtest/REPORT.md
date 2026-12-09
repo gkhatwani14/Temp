@@ -14,7 +14,7 @@ Judged more strictly (are the picks better than any other liquid stock bought on
 screens, the oversold prompt included, shows an advantage the data can confirm.** The estimated advantage is positive
 for all five, between +0.1% and +0.3% per trade, which is too small to tell apart from zero with eight years of
 data. And traded with their brackets, none of the five did better than simply holding the S&P 500 over the same days
-(only S04 with its fundamental gates kept was ahead, on 124 trades and without confirmation; section 9.7).
+(only S04 with its fundamental gates kept was ahead, on 96 to 124 trades, an exploratory result; section 9.7).
 S01's +2.05% per trade, the largest figure in the table, rests on a few panic bursts: counted once per signal month it is
 +0.79%.
 
@@ -42,7 +42,9 @@ from a loss, and the report calls the result "not confirmed"; a range that only 
 unproven. The table's "picks minus any stock" column is the one test per prompt that was fixed in advance; its other
 columns, its verdicts and everything else in the report are "exploratory": a lead to test forward rather than a
 result, because among dozens of comparisons some look convincing by chance. Averages are per trade unless they say
-otherwise, so sessions on which many stocks passed count more. "Points" are percentage points. The "technical module" is the
+otherwise: the same amount in every trade, so sessions on which many stocks passed carry more money. "Per session"
+figures put the same amount into each session instead, split over the stocks bought that day. "Points" are
+percentage points. The "technical module" is the
 price-and-volume screen inside each prompt; "off-regime" means that the prompt's own regime table does not assign it
 to that market state.
 
@@ -67,19 +69,21 @@ companies more, beat the average liquid stock, so beating "any liquid stock" is 
 **Prompt by prompt** (details in section 9.7). "Use" means: expect what the regime gives any liquid stock, as with
 the oversold prompt, and not more.
 
-* **S01:** only at small size, on panic sessions, as a second way to buy the panic the oversold prompt buys; no trades
-  once the index is back above its 200-day average. Its gain in the quiet downtrend (+1.36% per trade, not confirmed)
-  needed buying every passer, a median of 73 a session; counted once per session, as one random pick a
-  session would be, it made −0.10% there.
+* **S01:** only at small size, as a second way to buy the panic the oversold prompt buys, preferably on panic
+  sessions; no trades once the index is back above its 200-day average. In the quiet downtrend its result depends on
+  how the trades are weighted: +1.36% per trade, carried by the busiest sessions, but −0.10% per session and
+  +1.48% per signal month, none of them confirmed. Leaving that regime out is a precaution, not a measured
+  difference.
 * **S02:** yes, traded simply (next open, +12% / −8%, without its extra entry and exit rules or its fundamental hard
-  gates, the form tested). It has the most support of the four and earned mostly in nervous uptrends (R3).
+  gates, the form tested). It has the most support of the four and earned mostly in nervous uptrends (R3); in calm
+  uptrends (R4) expect little: +0.39% (−0.70% to +1.46%) per trade, about what any stock made there.
 * **S03:** not yet, in either its written or its simple form; it needs a new exit and a forward test.
 * **S04:** only at small size, as a forward test, with its fundamental gates kept, preferably in uptrend regimes and
   without the gap-floor exit.
 * **For all four:** buy every passer, or a random choice among them, not the stock the prompt ranks first. One
   technical passer chosen at random each session made about +1.0% per trade in S02 and S04 (section 6.3), less than
-  the per-trade averages in the table, which count busy sessions more. Counted once per session like this, no
-  technical module's average trade has a range above zero, S02's included (+0.95%, range −0.02% to +1.97%).
+  the per-trade averages in the table, which count busy sessions more. Per session, no technical module's average
+  trade has a range above zero, S02's included (+0.95%, range −0.02% to +1.97%).
 
 ![Share of trades that reached the target before the stop, picks against all stocks bought the same day](results/figures/fig1_hit_rates.png)
 
@@ -328,8 +332,9 @@ means R3), 23% of the oversold prompt's panic signals would move to the pullback
 ## 4. The four new prompts, one by one
 
 Each subsection shows the pre-planned test first (bought at the next open, bracket only, own regime) and then the
-entry and exit the prompt actually prescribes. Only that first row is the planned test; the other rows, the other
-regimes and everything under "Which rules earn their place" are exploration. The last two columns of each table
+entry and exit the prompt actually prescribes. Only that first row's comparison with any stock bought the same day is
+the planned test; its average trade, the other rows, the other regimes and everything under "Which rules earn their
+place" are exploration. The last two columns of each table
 compare the picks with other stocks traded the same way on the same days. Under "Problems in the prompt text" are
 the defects found by reading each prompt against the data; each was checked by a second review that tried to refute
 it, and the ones that did not survive are left out. A dagger (†) marks rows where the picks use the prompt's exit rule and
@@ -383,8 +388,10 @@ low in the last five sessions, and stocks whose RSI low was below 15 fewer than 
 | All sessions | 2,052 | 26,401 | 42.9% | +0.63% (−0.49% to +1.71%) | 43.2% / +0.82% | −0.19% (−0.50% to +0.14%) | 0.88 |
 
 * In the quiet downtrend (R2, its secondary regime) the picture is the same at a lower level: +1.36% per trade,
-  advantage +0.19% (−0.39% to +0.84%). Counted once per session it was −0.10% (range −2.03% to +2.45%): the
-  per-trade gain rests on the sessions with the most passers (a median of 73).
+  advantage +0.19% (−0.39% to +0.84%). Per session it was −0.10% (range −2.03% to +2.45%): the per-trade gain
+  rests on the busiest sessions (R2 sessions had a median of 73 passers, the busiest tenth 330 or more). Counted
+  once per signal month it was +1.48%, ahead of the panic sessions' +0.79%: how the two regimes compare depends on
+  the weighting.
 * In the uptrend regimes, which the regime table marks as off-regime for this prompt (it still runs there; see
   problem 1), the picks lost 0.19% per trade
   and did worse than any stock (−0.39%, range −0.68% to −0.06%). The regime table is right to mark uptrends as
@@ -400,10 +407,10 @@ low in the last five sessions, and stocks whose RSI low was below 15 fewer than 
   −0.20% where the index stayed above (which kind of rally it was is known only afterwards). What held in
   both is that the picks trailed any stock: by 1.05 points over all those sessions (range 0.44 to
   1.59), and by 1.20 and 0.90 points in the two kinds of rally, which rest on too few
-  independent months for a range. The screen did not find the stocks that led the rebound. Counted once per
-  session, as one random pick a session would be, the picks lost money in both situations (−0.86% while the index
-  was still below its average, −0.91% once it was back above): the gain while it was still below came from
-  the busiest sessions.
+  independent months for a range. The screen did not find the stocks that led the rebound. Per session the picks
+  were slightly down in both situations (−0.86%, range −3.22% to +2.00%, while the index was still below its
+  average; −0.91%, range −2.97% to +0.64%, once it was back above), neither distinguishable from zero: the
+  per-trade gain while it was still below came from the busiest sessions.
 
 **Which rules earn their place** (exploratory)
 
@@ -496,10 +503,11 @@ sessions, and stocks more than 20% below their 52-week high.
   +1.58% (+0.32% to +2.82%). This is the only one of the five screens whose range for the average trade lies
   above zero, and its trades are spread over 86 months, so no single episode dominates. The lower end is close to
   zero. In simulations a range of this kind lay wrongly above zero in 4% of cases rather than 2.5%, so the range
-  is somewhat too narrow; but a p below 0.01, as here (0.010), came up in only 2% of them, so the result
-  survives that correction, if only just. It also holds only when every passer is bought: counted once per session, as
-  one random pick a session would be, the average trade is +0.95% (−0.02% to +1.97%). And it is not the test fixed
-  in advance. Treat it as suggestive rather than proof.
+  is somewhat too narrow; but a p as small as this one (0.00975, just under 0.01) came up in only 2% of
+  them, so the result survives that correction, if only just. It also needs the same amount in every trade, so that
+  busy sessions carry more money: per session the average trade is +0.95% (−0.02% to +1.97%). And the test
+  fixed in advance is this row's comparison with any stock, not its average trade. Treat it as suggestive rather
+  than proof.
 * Any liquid stock bought at the same opens: 45.2% and +1.25%, with a range that reaches down to about
   zero (+0.05% to +2.29%). The picks' advantage is
   +0.33% (−0.15% to +0.88%); they reached the target +2.3 points more often (+0.1 to +4.7).
@@ -1523,12 +1531,14 @@ group they are ordered by how much they are likely to matter.
      (+1.75% against +0.28% relative to any stock, on 124 trades);
    * (b) keep as hard gates only the ones meant to exclude distress (free cash flow, leverage) and turn the growth
      and valuation gates into scored items, so that the table is rarely empty. This costs nothing in S01, where the
-     stocks that passed everything did no better (−0.38%, range −1.80% to +1.27%, against +0.29%). It is the nearer fit
-     for S02, where they did worse (−1.51%, range −2.72% to −0.46%, against +0.33%), but even there the leverage gate
-     went with worse results: its passers did no better than any stock (+0.01%), while the stocks it removed did
-     0.78 points better (range 0.07 to 1.46; appendix C). The S02 results in this report are those of the
-     technical module with no fundamental gate, and keeping the distress gates was not tested as a set. S00 and S03
-     lie in between: their full passers did somewhat better, without a confirmed difference.
+     stocks that passed everything did no better (−0.38%, range −1.80% to +1.27%, against +0.29%), though keeping
+     the distress gates was not tested as a set. For S02 go further and drop the hard gates: the stocks that passed
+     everything did worse (−1.51%, range −2.72% to −0.46%, against +0.33%), and not even the leverage gate helped:
+     its passers did no better than any stock (+0.01%), and the stocks it removed did 0.78 points better (range
+     0.07 to 1.46, which only just clears zero; appendix C). Section 6.5 finds about as many results
+     like this as chance gives, so read it as "did not help", not as harm. The S02 results in this report are those of
+     the technical module with no fundamental gate.
+     S00 and S03 lie in between: their full passers did somewhat better, without a confirmed difference.
 
    No single hard gate went with better results in all five screens (section 6.5), and only in S04 did the stocks
    that passed every rebuilt gate do measurably better, on few trades; so the gates are better argued for as risk
@@ -1586,15 +1596,18 @@ group they are ordered by how much they are likely to matter.
 
 ### 9.2 S01 Early-Stage Recovery
 
-1. **Keep it to panic sessions, unless you buy every passer.** **[exploratory]** Per trade the picks made
+1. **Prefer panic sessions; treat the quiet downtrend as unproven.** **[exploratory]** Per trade the picks made
    +2.05% in R1 and +1.36% in R2, ahead of any stock in both (0.29 and 0.19 points), neither difference
-   confirmed. Counted once per session, as one random pick a session would be, they made +1.47% in R1 and
-   −0.10% in R2: the R2 gain came from the sessions with the most passers. In the weeks after a panic they made
-   +1.56% per trade while the index was still below its 200-day average and lost 2.84% once it was back above, where
-   the prompt's own table already marks the screen off-regime; counted once per session they lost about as much in
-   both (−0.86% and −0.91%). Buying every passer, trading R1 only gives a higher average per trade but
-   fewer trades (5,225 against 6,745 in R2), and the data do not say which is better; with one or a few
-   random picks a session, R2 added nothing.
+   confirmed. Per session they made +1.47% in R1 (range −0.66% to +4.37%) and −0.10% in R2 (range
+   −2.03% to +2.45%);
+   counted once per signal month the order reverses (+0.79% in R1, +1.48% in R2). No count confirms either
+   regime or a difference between them, so leaving out R2 is a precaution, not a measured gain. In the weeks after a
+   panic the picks made +1.56% per trade while the index was still below its 200-day average and lost
+   2.84% once it was back above, where the prompt's own table already marks the screen off-regime; per
+   session the two were about level (−0.86% and −0.91%, both ranges including zero). One passer picked at
+   random each session was tried only on panic sessions, where it made +1.8% (section 6.3), more than the per-session
+   figure, because it draws from all of the day's passers, including stocks that buying every passer already held
+   and did not buy again.
 2. **Buy at the next open; make the limit order optional and say what happens when it does not fill.**
    **[measured]** The limit would have filled on 51% of the trades, and the ones it missed were the stronger half
    (+2.96% against +1.18% when both are bought at the open). **[text]** The entry rule gives no order validity and no
@@ -1615,8 +1628,8 @@ group they are ordered by how much they are likely to matter.
 
 ### 9.3 S02 Pullback in an Uptrend
 
-1. **Trade it simply: next open, +12% / −8%, nothing else.** **[measured]** This is the version whose average trade
-   had a range above zero when every passer is bought (counted once per session it reaches zero; section 4.2). Any
+1. **Trade it simply: next open, +12% / −8%, nothing else.** **[exploratory]** This is the version whose average
+   trade had a range above zero, with the same amount in every trade (per session it reaches zero; section 4.2). Any
    stock bought on the same days had one too, so expect the regime's result, not more.
 2. **Remove the moving-average exit.** **[exploratory]** It ended 54% of trades early and lowered the average by
    0.59 points (range 0.06 to 1.06). **[text]** The prompt puts the stop below the 100-day average (or a prior
@@ -1630,8 +1643,9 @@ group they are ordered by how much they are likely to matter.
    can be computed, and tested in section 4.2: the sessions since the highest high of the last 50.
 5. **Keep the trend-break and depth guards.** **[exploratory]** Both removed weaker trades
    (−1.09% and −0.74% relative to any stock).
-6. **Loosen the fundamental hard gates for this prompt first.** **[measured]** They empty the screen on about two
-   sessions in three, and the 139 to 197 trades that passed everything did worse than the rest, not better.
+6. **Drop the fundamental hard gates for this prompt.** **[measured]** They empty the screen on about two sessions in
+   three, and the 139 to 197 trades that passed everything did worse than the rest, not better; not
+   even the leverage gate helped (section 9.1, item 2).
 7. **Expect more from the nervous uptrend than from the calm one.** **[exploratory]** +2.24% per trade in R3 against
    +0.39% in R4, the same split as for any stock, though for any stock most of that gap came before 2023.
 8. **Fix two definitions.** **[text]** Write the relative-strength test as the stock's close over its close six
@@ -1731,22 +1745,23 @@ You did not ask for changes to this one. Three observations from the control run
 
 | Prompt | Use it now? | In what form |
 | :-- | :-- | :-- |
-| S01 Early-Stage Recovery | Only at small size, on panic sessions (in the quiet downtrend only if every passer is bought: counted once per session it made −0.10% there), as a second way to buy the regime the oversold prompt buys; its average trade (+2.05%, range −1.16% to +5.28%) cannot be told from zero | Next open, +12% / −8%; no trades off-regime; growth and valuation gates as scored items; buy every passer or a random choice among them, not the first-ranked |
-| S02 Pullback in an Uptrend | Yes, with the most support of the four | Next open, +12% / −8%; the technical module without the fundamental hard gates, as tested; without the moving-average exit and the turn-signal wait; buy every passer or a random choice among them, not the first-ranked |
+| S01 Early-Stage Recovery | Only at small size, as a second way to buy the regime the oversold prompt buys, preferably on panic sessions (in the quiet downtrend it made +1.36% per trade but −0.10% per session; leaving it out is a precaution); its average trade (+2.05%, range −1.16% to +5.28%) cannot be told from zero | Next open, +12% / −8%; no trades off-regime; growth and valuation gates as scored items; buy every passer or a random choice among them, not the first-ranked |
+| S02 Pullback in an Uptrend | Yes, with the most support of the four; expect little in calm uptrends (R4) | Next open, +12% / −8%; the technical module without the fundamental hard gates, as tested; without the moving-average exit and the turn-signal wait; buy every passer or a random choice among them, not the first-ranked |
 | S03 Momentum Breakout | Not yet, neither as written nor in the simple form | Needs a redesign of the exit and a forward test at small size |
 | S04 Earnings-Surprise Drift | Only at small size, as a forward test, preferably in uptrend regimes; its average trade (+1.26%, range −0.38% to +2.83%) cannot be told from zero, nor can that of any stock bought in the same weeks, and the gated form recommended here did better, but on only 96 to 124 trades | Next open, +12% / −8% or wider; without the gap-floor exit; keep the fundamental gates and accept "no trade"; buy every passer or a random choice among them, not the first-ranked |
 
 "Use" here means "expect results in line with the regime, as with the oversold prompt", not "expect to beat the
-market or an index fund". Of the technical modules, only S02's average trade has a range above zero, and only when
-every passer is bought; S01's and S04's do not. S04's gated form had one too (+2.52%, range +0.60% to +4.38%), on only
+market or an index fund". Of the technical modules, only S02's average trade has a range above zero, and only with
+the same amount in every trade; S01's and S04's do not. S04's gated form had one too (+2.52%, range +0.60% to +4.38%), on only
 124 trades. In this sample the bracket trades of every technical module made less than holding the S&P 500
-over the same days, by 0.2 to 0.9 points per trade; S04's gated form is the exception, 1.1 points ahead
-(range −0.8 to +2.9; not confirmed, exploratory).
+over the same days, by 0.2 to 0.9 points per trade. S04's gated form is the exception: 1.1 points ahead
+(range −0.8 to +2.9), or 2.1 (range +0.3 to +4.0) if a gate that cannot be evaluated counts as
+failed, on 124 and 96 trades; exploratory.
 
-The S01 and S02 forms in the table were not tested as a whole: their results are those of the technical module with
-no fundamental gate, and keeping the distress gates (free cash flow, leverage) as hard gates, as section 9.1 suggests
-for risk control, was not tested as a set. In S02 the leverage gate's passers did no better than any stock (section
-9.1, item 2).
+The S01 form in the table was not tested as a whole: its results are those of the technical module with no
+fundamental gate, and keeping the distress gates (free cash flow, leverage) as hard gates, as section 9.1 suggests
+for risk control, was not tested as a set. The S02 form is the one tested, with no fundamental gate; in S02 not even
+the leverage gate helped (section 9.1, item 2).
 
 These answers describe buying every stock that passes. The prompts write their report on the first-ranked stock. As
 far as their ranking could be rebuilt (without the analyst targets), that stock trailed the day's average passer in
@@ -1757,10 +1772,12 @@ section 6.3). With S04's fundamental gates kept, the first-ranked full passer st
 stock, but with one stock a session every session counts once, so its average trade is lower than the per-trade
 averages of section 1: about +1.0% in S02 (against +1.58%) and +1.8% in S01 on panic sessions. In S04, with the
 fundamental gates kept as recommended, a random full passer made +2.3% per trade, but on only about
-97 trades, on the 31% of season sessions that had one (+1.1% among the technical
-passers without the gates). Expect about that from one pick a session, but not as a confirmed gain: counted once
-per session, S02 made +0.95% (−0.02% to +1.97%), clearly positive only in the nervous uptrend
-(+1.95%, range +0.68% to +3.09%; calm uptrend +0.12%).
+97 trades: 31% of season sessions had a full passer, and on most of them it was a stock
+already held, so a new trade came on only 13% of season sessions (+1.1% among the technical
+passers without the gates). Expect about that from one pick a session, but not as a confirmed gain: per session
+S02 made +0.95% (−0.02% to +1.97%), clearly positive only in the nervous uptrend
+(+1.95%, range +0.68% to +3.09%; calm uptrend +0.12%, range −0.84% to +0.89%, about what any stock
+made there).
 
 Expect losing stretches. S02's picks lost 4.4% per trade in 2022 (109 trades, 19% reaching the target) and
 0.6% in 2023. S04's lost 2.3% in 2022 and 1.1% in its 2026 signals. S01's lost 3.1% and 1.0% per

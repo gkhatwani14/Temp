@@ -1,0 +1,22 @@
+scenario,fact,value,n
+ALL,sessions in the window,2052,2052
+ALL,regime label changes from one session to the next,206,2052
+ALL,R1 runs,27,27
+ALL,R1 runs of one or two sessions,16,27
+ALL,R1 runs: median length in sessions,2,27
+ALL,R4 runs,60,60
+ALL,R4 runs of one or two sessions,21,60
+ALL,R4 runs: median length in sessions,5,60
+S01,"technical passers per session, median: panic sessions (R1)",36,230
+S01,"technical passers per session, median: the 30 sessions after a panic session, not R1 that day",84,312
+S01,share of technical passers flagged as financials (R1),0.209432,18426
+S02,share of technical passers closing below their 100-day average,0.460317,17325
+S02,share of technical passers less than 3% above their 100-day average,0.274343,17325
+S02,"share of sessions with a negative six-month index return: its own regime (R3, R4)",0.0865801,1617
+S02,share of sessions with a negative six-month index return: all sessions,0.243177,2052
+S03,"pivot below the signal close, median",0.027932,60105
+S03,share of technical passers with the pivot at least 7% below the close,0.0913901,60105
+S04,share of technical passers with the gap floor less than 8% below the signal close,0.675688,6577
+S04,"gap floor below the signal close, median",0.0614824,6577
+S04,share of technical passers whose 3-year EPS growth is undefined (EPS zero or negative at either end),0.185799,6577
+S04,share of technical passers with no 3-year EPS history,0.0766307,6577

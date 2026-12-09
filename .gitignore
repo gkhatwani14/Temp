@@ -1,0 +1,8 @@
+# downloaded market data and intermediate arrays (several GB) are never committed
+/data/
+/backtest/data/
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/

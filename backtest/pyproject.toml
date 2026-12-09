@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "screenbt"
+version = "0.1.0"
+description = "Mechanical back-test of rule-based stock-screening scenarios (technical/event modules, regimes, bracket exits)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "pyarrow", "numba", "matplotlib"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["screenbt", "screenbt.data", "screenbt.scenarios"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

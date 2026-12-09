@@ -1,6 +1,6 @@
 """S02 Pullback in an Uptrend.
 
-Hard gates     G1 close above the 200-day MA and 50-day MA above the 200-day MA
+Hard gates     G1 close > 200-day MA, and 50-day MA > 200-day MA
                G2 35 <= RSI14 <= 50
                G3 close 3-10 % below the 50-day MA
 Exclusions     X1 distribution guard: a down day on >= 1.5x its 90-day average volume inside the pullback
@@ -10,7 +10,7 @@ Exclusions     X1 distribution guard: a down day on >= 1.5x its 90-day average v
 Scorecard      SC1 pullback volume below the 90-day average (1), SC2 no close below the 100-day MA in the
                last 5 sessions (2), SC3 6-month relative strength vs the index > 1 (1), SC4 200-day MA above
                its level 20 sessions ago (1), SC5 turn signal: RSI above its value 3 sessions ago, or a close
-               in the top third of the day's range on above-average volume (1)
+               in the upper third of the day's range with volume above its 90-day average (1)
 "The pullback" is never defined in the prompt. Reading A (default): the sessions after the 52-week high (the
 anchor the depth guard uses). Reading B: the current unbroken run of closes below the 50-day MA.
 Reading D: the sessions after the highest high of the last 50 sessions.

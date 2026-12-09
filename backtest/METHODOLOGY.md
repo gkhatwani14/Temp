@@ -154,7 +154,7 @@ give that the code follows as written:
 | S01 | pullback entry | day-limit order at the higher of the 20-day average and the higher low, on the session after each passing day | |
 | S02 | "the pullback" | the sessions since the 52-week high | the current run of closes below the 50-day average; the sessions since the highest high of the last 50 |
 | S02 | support | the 100-day average (the "prior breakout level" alternative is not coded) | |
-| S02 | turn signal | as defined in the prompt: RSI above its value three sessions earlier, or a close in the top third of the day's range on above-average volume; "above-average volume" read as above the 90-day average | |
+| S02 | turn signal | as defined in the prompt: RSI above its value three sessions earlier, or a close in the upper third of the day's range with above-average volume; "above-average volume" read as above the 90-day average | |
 | S02 | relative strength | (close / close 126 sessions earlier) divided by the same ratio for the index, above 1 | |
 | S03 | base | starts at a high above the highs of the 40 sessions before it and ends with the first close above the highest high since; at least 40 sessions long, at most 35 % deep | close above the high of the prior 40 sessions; 52-week-high breakouts only |
 | S03 | which breakout counts when several fall inside the 10-session window | the earliest | |

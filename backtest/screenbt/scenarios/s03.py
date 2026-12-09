@@ -1,7 +1,7 @@
 """S03 Momentum Breakout.
 
 Hard gates     G1 a breakout within the last 10 sessions: a close above the prior 52-week high (leg A), or a
-                  close above the high of a base of at least 8 weeks that is at most 35 % deep (leg B)
+                  close above the top of a base lasting 8 weeks or more and no deeper than 35 % (leg B)
                G2 volume on the breakout day >= 1.5x its 90-day average
                G3 the latest close is still above the breakout pivot
 Exclusions     X1 RSI14 > 80
@@ -17,8 +17,8 @@ A "base" (leg B) starts at a swing high (a high above the highs of the 40 sessio
 the first close above the highest high since that swing high.
 Entry          "as identified": next open for every passer.  "as written": only inside the buy zone (close
                within 5 % above the pivot), one trade per breakout.
-Exit           +15 % / -10 % / 126 sessions; "as written": a close back below the pivot on above-average
-               volume sells at the next open.
+Exit           +15 % / -10 % / 126 sessions; "as written": a close under the pivot with volume above its 90-day
+               average sells at the next open.
 """
 from __future__ import annotations
 

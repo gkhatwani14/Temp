@@ -12,8 +12,8 @@ Exclusions     X1 low-quality beat (one-offs) - not reproducible, not applied
                X2 exhausted reaction: close more than 20 % above the pre-report close
                X3 existential news - not reproducible, not applied
 Scorecard      revenue beat (1), >= 3 analysts raised FY1 (no data -> 0), Zacks Rank 1 (1), report-day volume
-               >= 2x the 90-day average (1), second consecutive EPS beat (1), operating margin up year on year
-               in the reported quarter (1)
+               >= 2x the 90-day average (1), second consecutive EPS beat (1), the reported quarter's operating
+               margin above the same quarter a year earlier (1)
 Entry          "as identified": next open after a passing day.  "as written": after a 2-3 day consolidation
                above the report-day low, i.e. not before the second session after the reaction day.
 Exit           +12 % / -8 % / 126 sessions; "as written": a close below the report-day low or the pre-report

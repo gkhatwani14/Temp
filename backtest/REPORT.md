@@ -460,7 +460,7 @@ which S00 placed 7,388 trades and S01 393. Counted per signal day the two were l
 that episode the oversold picks reached the target more often (56% against 49% per trade). The data do
 not show that it selects better stocks. In the weeks after a panic it made money on average only while the index was
 still below its 200-day average; once the index was back above it, the picks trailed any stock bought on the same
-days. It is usable as a second way to buy the panic regime; it is not validated as a recovery screen.
+days. At small size it is usable as a second way to buy the panic regime; it is not validated as a recovery screen.
 
 ### 4.2 S02 Pullback in an Uptrend
 
@@ -895,8 +895,8 @@ that were looked at, on few trades, so it is worth watching and too thin to rely
    74% of season sessions, and the fallback then writes a full report on a stock that failed a gate, although in this
    screen the stocks that passed every gate were the better ones (see above).
 
-**Verdict.** The earnings-drift prompt made money on average (+1.26% (−0.38% to +2.83%) per trade, a range that includes
-zero), with better results in uptrend regimes, and held without a bracket its picks kept drifting ahead of the
+**Verdict.** The earnings-drift prompt made money on average (+1.26% per trade, with a range of −0.38% to +2.83% that
+includes zero), with better results in uptrend regimes, and held without a bracket its picks kept drifting ahead of the
 average stock for months (exploratory). The advantage over any stock with the bracket is small and unconfirmed. Its
 gap-floor exit did not help and probably hurt, and its revision gate is not earning the candidates it costs. Its downtrend results were weaker, but they come mostly from 2022 and cannot be told apart from zero.
 
@@ -1093,7 +1093,7 @@ six months, the same 1,518 positions: +1.8% here, +2.1% there).
   rule, +1.2% (−0.6% to +3.1%), is not confirmed.
 * **The pullback picks were ahead of random stocks under every exit rule tried**, by 0.2 to 1.1 percentage
   points. The range excludes zero for the wider volatility-scaled bracket, for the 21-session hold and for the target
-  without a stop (+1.08% (+0.31% to +1.96%)), where 24% of the trades were at some point down 20% or more.
+  without a stop (+1.08%, range +0.31% to +1.96%), where 24% of the trades were at some point down 20% or more.
   These trades come from the same signals under twelve exits, so the rows are one piece of evidence, not twelve,
   and a range that ends within a few tenths of a point of zero can flip with another random draw of comparison
   stocks. The lead over random stocks is that of uptrend stocks in general: against other stocks in an uptrend the
@@ -1414,7 +1414,7 @@ planned tests of the new prompts). The conclusions do not change:
 | S04 earnings drift | 1,730 / 1,732 | 46.4% / 45.8% | +1.26% / +1.14% | +0.28% / +0.40% | 0.15 / 0.068 |
 
 Special and liquidating distributions are included only where the vendor's dividend table records them. At least one
-is missing: a large cash distribution in January 2026 shows up as a 85% loss in one S03 trade (the worst trade of
+is missing: a large cash distribution in January 2026 shows up as a loss of 85% in one S03 trade (the worst trade of
 all five screens) and in the baseline trades open in that stock on that day. It is one trade of 9,932 and moves no
 reported figure by as much as 0.01 point.
 

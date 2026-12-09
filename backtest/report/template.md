@@ -427,7 +427,7 @@ which S00 placed {{ num(EP('S00', '2020').n_trades) }} trades and S01 {{ num(EP(
 that episode the oversold picks reached the target more often ({{ pct((H('S00').target * H('S00').n_trades - EP('S00', '2020').target * EP('S00', '2020').n_trades) / (H('S00').n_trades - EP('S00', '2020').n_trades), 0) }} against {{ pct((H('S01').target * H('S01').n_trades - EP('S01', '2020').target * EP('S01', '2020').n_trades) / (H('S01').n_trades - EP('S01', '2020').n_trades), 0) }} per trade). The data do
 not show that it selects better stocks. In the weeks after a panic it made money on average only while the index was
 still below its 200-day average; once the index was back above it, the picks trailed any stock bought on the same
-days. It is usable as a second way to buy the panic regime; it is not validated as a recovery screen.
+days. At small size it is usable as a second way to buy the panic regime; it is not validated as a recovery screen.
 {{ check(H('S01').target > H('S00').target + 0.03 and abs(H('S01').day_target - H('S00').day_target) < 0.02, 'S01 vs S00 target: ahead per trade, level per day') }}{{ check((H('S00').target * H('S00').n_trades - EP('S00', '2020').target * EP('S00', '2020').n_trades) / (H('S00').n_trades - EP('S00', '2020').n_trades) > (H('S01').target * H('S01').n_trades - EP('S01', '2020').target * EP('S01', '2020').n_trades) / (H('S01').n_trades - EP('S01', '2020').n_trades) + 0.03 and EP('S00', '2020').n_trades > 10 * EP('S01', '2020').n_trades, 'S00 ahead of S01 outside the 2020 episode') }}
 
 ### 4.2 S02 Pullback in an Uptrend
@@ -760,8 +760,8 @@ that were looked at, on few trades, so it is worth watching and too thin to rely
    screen the stocks that passed every gate were the better ones (see above).
 {{ check(FO('S04', 'P75').diff_hi < 0 and K4('> 50%').excess < K4('5%..10%').excess and PF('S04', 'gap floor less than 8%').value > 0.5 and T1('S04', 'unknown = pass').ex_lo > 0, 'S04 logic block') }}
 
-**Verdict.** The earnings-drift prompt made money on average ({{ est(H('S04')['mean'], H('S04').mean_lo, H('S04').mean_hi) }} per trade, a range that includes
-zero), with better results in uptrend regimes, and held without a bracket its picks kept drifting ahead of the
+**Verdict.** The earnings-drift prompt made money on average ({{ spct(H('S04')['mean']) }} per trade, with a range of {{ rng(H('S04').mean_lo, H('S04').mean_hi) }} that
+includes zero), with better results in uptrend regimes, and held without a bracket its picks kept drifting ahead of the
 average stock for months (exploratory). The advantage over any stock with the bracket is small and unconfirmed. Its
 gap-floor exit did not help and probably hurt, and its revision gate is not earning the candidates it costs.{{ check(H('S04').mean_lo < 0 < H('S04')['mean'], 'S04 average trade: range includes zero') }} Its downtrend results were weaker, but they come mostly from 2022 and cannot be told apart from zero.
 
@@ -890,7 +890,7 @@ six months, the same {{ num(X('S04', 'hold 126 sessions').n) }} positions: {{ sp
   rule, {{ est(X('S04', 'stop -8 % only (no target)').excess, X('S04', 'stop -8 % only (no target)').ex_lo, X('S04', 'stop -8 % only (no target)').ex_hi, 1) }}, is not confirmed.
 * **The pullback picks were ahead of random stocks under every exit rule tried**, by {{ pp(min(X('S02', e).excess for e in EXITS), 1) }} to {{ pp(max(X('S02', e).excess for e in EXITS), 1) }} percentage
   points. The range excludes zero for the wider volatility-scaled bracket, for the 21-session hold and for the target
-  without a stop ({{ est(X('S02', 'target +12 % only (no stop)').excess, X('S02', 'target +12 % only (no stop)').ex_lo, X('S02', 'target +12 % only (no stop)').ex_hi) }}), where {{ pct(X('S02', 'target +12 % only (no stop)').mae_worse_than_20pct, 0) }} of the trades were at some point down 20% or more.
+  without a stop ({{ esti(X('S02', 'target +12 % only (no stop)').excess, X('S02', 'target +12 % only (no stop)').ex_lo, X('S02', 'target +12 % only (no stop)').ex_hi) }}), where {{ pct(X('S02', 'target +12 % only (no stop)').mae_worse_than_20pct, 0) }} of the trades were at some point down 20% or more.
   These trades come from the same signals under twelve exits, so the rows are one piece of evidence, not twelve,
   and a range that ends within a few tenths of a point of zero can flip with another random draw of comparison
   stocks. The lead over random stocks is that of uptrend stocks in general: against other stocks in an uptrend the
@@ -1084,7 +1084,7 @@ planned tests of the new prompts). The conclusions do not change:
 {{ check(all(0 < PT(k, px=True).excess - PT(k).excess < 0.0015 for k in ('S02', 'S03', 'S04')) and all(PT(k, px=True).ex_lo < 0 for k in KEYS) and PT('S03', px=True).ex_p_holm > 0.05, 'price-only: S02-S04 edges up about 0.1 point, nothing confirmed') }}
 
 Special and liquidating distributions are included only where the vendor's dividend table records them. At least one
-is missing: a large cash distribution in January 2026 shows up as a {{ pct(-TD('S03').worst, 0) }} loss in one S03 trade (the worst trade of
+is missing: a large cash distribution in January 2026 shows up as a loss of {{ pct(-TD('S03').worst, 0) }} in one S03 trade (the worst trade of
 all five screens) and in the baseline trades open in that stock on that day. It is one trade of {{ num(TD('S03').n_trades) }} and moves no
 reported figure by as much as 0.01 point.{{ check(TD('S03').worst < -0.8 and TD('S03').worst == min(TD(k).worst for k in KEYS) and abs((TD('S03').worst + 0.10) / TD('S03').n_trades) < 0.0001, 'one missing distribution: S03 worst trade, negligible effect') }}
 
